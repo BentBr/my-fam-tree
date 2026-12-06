@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.27](https://github.com/BentBr/my-fam-tree/compare/core-v0.1.26...core-v0.1.27) (2026-12-06)
+
+
+### Features
+
+* **fe:** add content pages behind a build flag ([2995431](https://github.com/BentBr/my-fam-tree/commit/29954316da6f22472500e312071f0a6002bcf208))
+* **fe:** add content pages behind a build flag ([49cb67a](https://github.com/BentBr/my-fam-tree/commit/49cb67af6188d0e136a38b08610dbbf9ccd2fc9c))
+* **fe:** state the free offer in the landing page's structured data ([c0fbfdb](https://github.com/BentBr/my-fam-tree/commit/c0fbfdb9a043996b247d6ff5c12d6da9aec70715))
+
+
+### Bug Fixes
+
+* **fe:** answer unknown URLs with 404 and redirect the root permanently ([430b1db](https://github.com/BentBr/my-fam-tree/commit/430b1dbac7e219ba145084e3abe0c3276e0ecf61))
+* **fe:** restore head tags of prerendered pages and fix SEO bugs ([826459a](https://github.com/BentBr/my-fam-tree/commit/826459a4d516a615ee9b04eab76457c08bad1473))
+* **fe:** tighten the prerender check and keep headers on the root redirect ([df518f7](https://github.com/BentBr/my-fam-tree/commit/df518f7340de2a4bb068902690f797d39cbd0d8c))
+* **fe:** use en_GB as the English Open Graph locale ([5ce76bf](https://github.com/BentBr/my-fam-tree/commit/5ce76bfc74a00893f979e6fe60deaf313b7cca6c))
+
 ## [0.1.26](https://github.com/BentBr/my-fam-tree/compare/core-v0.1.25...core-v0.1.26) (2026-11-23)
 
 
