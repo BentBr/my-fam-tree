@@ -96,6 +96,18 @@ function checkCommon(head, page, problems) {
     }
     if (/fonts\.(googleapis|gstatic)\.com/.test(head.raw)) problems.push('loads fonts from Google')
     checkViewport(head, problems)
+    checkThemeScripts(head.raw, problems)
+    // The page content itself: an empty mount point means nothing was prerendered.
+    if (/<div id=["']?app["']?[^>]*>\s*<\/div>/.test(head.raw)) problems.push('<div id="app"> is empty')
+}
+
+// Both inline scripts from index.html must survive the build: without
+// theme-init a dark-mode visitor gets a light flash, and without theme-apply
+// the page stays hidden for them (see index.html).
+function checkThemeScripts(html, problems) {
+    for (const id of ['theme-init', 'theme-apply']) {
+        if (!new RegExp(`<script[^>]*id=["']?${id}["']?[\\s>]`).test(html)) problems.push(`${id} script is missing`)
+    }
 }
 
 // The head library replaces the template's viewport tag with its own default
@@ -162,7 +174,7 @@ export function checkShell(html) {
     checkNoindex(head, problems)
     checkViewport(head, problems)
     if (/fonts\.(googleapis|gstatic)\.com/.test(html)) problems.push('loads fonts from Google')
-    if (!/<script[^>]*id=["']?theme-init/.test(html)) problems.push('theme-init script is missing')
+    checkThemeScripts(html, problems)
     return problems
 }
 

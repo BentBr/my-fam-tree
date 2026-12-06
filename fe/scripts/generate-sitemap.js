@@ -36,7 +36,7 @@ const locales = ['en', 'de']
 // for readers: set it to today in the same commit that changes the page's
 // text or structure (not for refactors, styling or dependency bumps).
 // A build date here would tell crawlers every page changed on every deploy.
-export const pages = [{ suffix: '', lastmod: '2026-11-23' }]
+export const pages = [{ suffix: '', lastmod: '2026-12-06' }]
 
 function localeUrl(locale, suffix) {
     return `${baseUrl}/${locale}${suffix}`

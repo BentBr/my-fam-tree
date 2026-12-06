@@ -10,6 +10,9 @@ import {
 } from '../../scripts/check-prerender.js'
 
 const BASE = 'https://my-fam-tree.eu'
+const THEME_INIT = '<script id="theme-init">;(function () {})()</script>'
+const BODY = '<div id="app"><main>content</main></div><script id="theme-apply">;(function () {})()</script>'
+const SHELL_BODY = '<div id="app"></div><script id="theme-apply">;(function () {})()</script>'
 const VIEWPORT = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
 
 function page(route: string): PrerenderedPage {
@@ -23,7 +26,7 @@ function homeHtml(locale: 'en' | 'de', overrides: { head?: string; lang?: string
     const jsonLd = JSON.stringify({ '@type': 'WebApplication', url, inLanguage: locale })
     const head =
         overrides.head ??
-        `${VIEWPORT}<meta name="description" content="Map your family">
+        `${VIEWPORT}${THEME_INIT}<meta name="description" content="Map your family">
         <meta name="robots" content="index, follow">
         <link rel="canonical" href="${url}">
         <link rel="alternate" hreflang="en" href="${BASE}/en" type="text/html">
@@ -37,7 +40,7 @@ function homeHtml(locale: 'en' | 'de', overrides: { head?: string; lang?: string
         <script type="application/ld+json">${jsonLd}</script>`
     return `<!DOCTYPE html><html lang="${overrides.lang ?? locale}"><head><title>${
         overrides.title ?? 'Map your family · My Family Tree'
-    }</title>${head}</head><body></body></html>`
+    }</title>${head}</head><body>${BODY}</body></html>`
 }
 
 describe('check-prerender: home pages', () => {
@@ -47,7 +50,7 @@ describe('check-prerender: home pages', () => {
     })
 
     it('reports a page that kept the shell head (the lost-head-tags bug)', () => {
-        const html = homeHtml('de', { head: VIEWPORT, lang: 'en', title: SHELL_TITLE })
+        const html = homeHtml('de', { head: VIEWPORT + THEME_INIT, lang: 'en', title: SHELL_TITLE })
         const problems = checkPage(html, page('/de'), BASE)
         expect(problems).toContain('<html lang> is "en", expected "de"')
         expect(problems.some((p) => p.includes("title is the shell's"))).toBe(true)
@@ -87,6 +90,19 @@ describe('check-prerender: home pages', () => {
         ])
     })
 
+    it('reports a page that lost a theme script (light flash, or a page that stays hidden)', () => {
+        expect(checkPage(homeHtml('en').replace(THEME_INIT, ''), page('/en'), BASE)).toEqual([
+            'theme-init script is missing',
+        ])
+        const withoutApply = homeHtml('en').replace(/<script id="theme-apply">.*?<\/script>/, '')
+        expect(checkPage(withoutApply, page('/en'), BASE)).toEqual(['theme-apply script is missing'])
+    })
+
+    it('reports a page whose content was not prerendered', () => {
+        const html = homeHtml('en').replace('<div id="app"><main>content</main></div>', '<div id="app"></div>')
+        expect(checkPage(html, page('/en'), BASE)).toEqual(['<div id="app"> is empty'])
+    })
+
     it('reports remote Google fonts', () => {
         const html = homeHtml('en').replace(
             '</head>',
@@ -105,7 +121,7 @@ describe('check-prerender: home pages', () => {
 
 describe('check-prerender: noindex pages', () => {
     const legal = (head: string): string =>
-        `<html lang="en"><head><title>Imprint · My Family Tree</title>${VIEWPORT}${head}</head><body></body></html>`
+        `<html lang="en"><head><title>Imprint · My Family Tree</title>${VIEWPORT}${THEME_INIT}${head}</head><body>${BODY}</body></html>`
 
     it('accepts a legal page with only title and noindex', () => {
         const html = legal('<meta name="robots" content="noindex, nofollow">')
@@ -122,7 +138,7 @@ describe('check-prerender: noindex pages', () => {
 
     it('requires the SPA shell to be noindex, canonical-free and to set the theme early', () => {
         const good = `<html lang="en"><head><title>${SHELL_TITLE}</title>${VIEWPORT}
-            <meta name="robots" content="noindex, nofollow"><script id="theme-init"></script></head></html>`
+            <meta name="robots" content="noindex, nofollow">${THEME_INIT}</head><body>${SHELL_BODY}</body></html>`
         expect(checkShell(good)).toEqual([])
 
         const bad = `<html lang="en"><head><title>${SHELL_TITLE}</title>${VIEWPORT}
@@ -133,6 +149,7 @@ describe('check-prerender: noindex pages', () => {
             'a noindex page must not carry a canonical link',
             'a noindex page must not carry hreflang links',
             'theme-init script is missing',
+            'theme-apply script is missing',
         ])
     })
 })
