@@ -10,6 +10,8 @@
  * The pages are switched at build time by `VITE_CONTENT_PAGES`. They are on
  * unless the variable is the literal string `false`.
  */
+import { isContentImageId } from '@/content/images'
+import type { ContentImageId } from '@/content/images'
 import registry from '@/content/pages.json'
 
 export const CONTENT_GROUPS = ['features', 'guides', 'about'] as const
@@ -25,6 +27,13 @@ export interface ContentPage {
     lastmod: string
 }
 
+/** A screenshot inside a section: which image, and its text in the page's language. */
+export interface ContentSectionImage {
+    id: ContentImageId
+    alt: string
+    caption: string
+}
+
 /** One section of a page's body, as stored in the i18n catalogue. */
 export interface ContentSection {
     heading: string
@@ -32,6 +41,8 @@ export interface ContentSection {
     /** List shown after the paragraphs; numbered when `ordered` (the `steps` key). */
     list: string[]
     ordered: boolean
+    /** Screenshots shown after the text (the `images` key); usually none. */
+    images: ContentSectionImage[]
 }
 
 function isGroup(value: string): value is ContentGroup {
@@ -83,10 +94,23 @@ function texts(value: unknown, resolve: MessageResolver): string[] {
     return value.map((item: unknown) => resolve(item)).filter((text) => text !== '')
 }
 
+/** A section's `images`; an entry without a known `id` or without alt text is dropped. */
+function sectionImages(value: unknown, resolve: MessageResolver): ContentSectionImage[] {
+    if (!Array.isArray(value)) return []
+    return value.flatMap((entry: unknown): ContentSectionImage[] => {
+        if (typeof entry !== 'object' || entry === null) return []
+        const image = entry as Record<string, unknown>
+        const id = resolve(image['id'])
+        const alt = resolve(image['alt'])
+        if (!isContentImageId(id) || alt === '') return []
+        return [{ id, alt, caption: resolve(image['caption']) }]
+    })
+}
+
 /**
  * Typed view of a page's `sections` message, as vue-i18n's `tm()` returns
  * it. A section has a `heading`, `paragraphs` and either a bullet `list` or
- * numbered `steps`. Anything that is not a section is dropped, so a
+ * numbered `steps`, and optionally `images`. Anything that is not a section is dropped, so a
  * malformed catalogue renders less instead of breaking the prerender.
  */
 export function readContentSections(raw: unknown, resolve: MessageResolver): ContentSection[] {
@@ -103,6 +127,7 @@ export function readContentSections(raw: unknown, resolve: MessageResolver): Con
                 paragraphs: texts(section['paragraphs'], resolve),
                 list: steps.length > 0 ? steps : texts(section['list'], resolve),
                 ordered: steps.length > 0,
+                images: sectionImages(section['images'], resolve),
             },
         ]
     })

@@ -146,15 +146,22 @@ describe('check-prerender: noindex pages', () => {
         expect(checkPage(html, page('/en/imprint'), BASE)).toContain('a noindex page must not carry a canonical link')
     })
 
-    it('requires the SPA shell to be noindex, canonical-free and to set the theme early', () => {
-        const good = `<html lang="en"><head><title>${SHELL_TITLE}</title>${VIEWPORT}
+    it('requires the SPA shell to be noindex, canonical-free, in its language and to set the theme early', () => {
+        const MANIFEST = '<link rel="manifest" href="/manifest.webmanifest">'
+        const good = `<html lang="en"><head><title>${SHELL_TITLE}</title>${VIEWPORT}${MANIFEST}
             <meta name="robots" content="noindex, nofollow">${THEME_INIT}</head><body>${SHELL_BODY}</body></html>`
         expect(checkShell(good)).toEqual([])
+        // The German shell must not be a copy of the English one.
+        expect(checkShell(good, 'de')).toEqual([
+            '<html lang> is "en", expected "de"',
+            `title is "${SHELL_TITLE}", expected "My Family Tree · von Slothlike"`,
+        ])
 
         const bad = `<html lang="en"><head><title>${SHELL_TITLE}</title>${VIEWPORT}
             <link rel="canonical" href="${BASE}/en">
             <link rel="alternate" hreflang="de" href="${BASE}/de"></head></html>`
         expect(checkShell(bad)).toEqual([
+            'link to /manifest.webmanifest is missing',
             'robots noindex is missing',
             'a noindex page must not carry a canonical link',
             'a noindex page must not carry hreflang links',

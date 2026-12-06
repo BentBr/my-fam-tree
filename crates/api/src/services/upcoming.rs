@@ -2,8 +2,9 @@
 //!
 //! The projection itself lives in [`my_fam_tree_domain::upcoming`] so the
 //! reminder worker can reuse it. This module maps the domain event to the
-//! API's `ToSchema` shape and renders the English `label` server-side (the FE
-//! shows it verbatim; i18n stays on `upcoming.kinds.*` for the chips).
+//! API's `ToSchema` shape. The FE builds the row text in the user's language
+//! from `kind`, `years` and `name`; the English `label` stays on the wire as a
+//! ready-made line for clients without translations.
 
 pub use my_fam_tree_domain::{DEFAULT_LIMIT, MAX_LIMIT, UpcomingFilter, build_upcoming};
 use my_fam_tree_domain::{UpcomingEvent as DomainEvent, UpcomingKind};
@@ -16,8 +17,10 @@ use uuid::Uuid;
 ///
 /// `kind` is one of `birthday`, `wedding_anniversary`, `death_anniversary`.
 /// `person_id` is set for `birthday`/`death_anniversary`; `partnership_id`
-/// (+ both partner ids) for `wedding_anniversary`. `label` is pre-rendered
-/// server-side so the FE doesn't re-derive the "Nth birthday" phrasing.
+/// (+ both partner ids) for `wedding_anniversary`. `name` is who the date
+/// belongs to: the person, or `A & B` for a partnership (one name when only
+/// one is known, empty when neither is). `label` is the same line rendered
+/// in English ("Anna — 40th birthday").
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct UpcomingEvent {
     pub kind: String,
@@ -27,6 +30,7 @@ pub struct UpcomingEvent {
     pub partnership_id: Option<Uuid>,
     pub partner_a_id: Option<Uuid>,
     pub partner_b_id: Option<Uuid>,
+    pub name: String,
     pub label: String,
 }
 
@@ -52,25 +56,30 @@ const fn kind_str(k: UpcomingKind) -> &'static str {
     }
 }
 
+/// Who the event belongs to: the person, or both partners of a partnership.
+fn event_name(e: &DomainEvent) -> String {
+    if e.kind != UpcomingKind::WeddingAnniversary {
+        return e.primary_name.clone();
+    }
+    match e.secondary_name.as_deref() {
+        Some(b) if !b.is_empty() && !e.primary_name.is_empty() => {
+            format!("{} & {}", e.primary_name, b)
+        }
+        Some(b) if e.primary_name.is_empty() => b.to_owned(),
+        _ => e.primary_name.clone(),
+    }
+}
+
 impl From<DomainEvent> for UpcomingEvent {
     fn from(e: DomainEvent) -> Self {
+        let name = event_name(&e);
+        let ordinal = ordinal_suffix(e.years);
         let label = match e.kind {
-            UpcomingKind::Birthday => {
-                format!("{} — {}{} birthday", e.primary_name, e.years, ordinal_suffix(e.years))
-            }
-            UpcomingKind::DeathAnniversary => {
-                format!("{} — {}{} memorial", e.primary_name, e.years, ordinal_suffix(e.years))
-            }
+            UpcomingKind::Birthday => format!("{name} — {}{ordinal} birthday", e.years),
+            UpcomingKind::DeathAnniversary => format!("{name} — {}{ordinal} memorial", e.years),
             UpcomingKind::WeddingAnniversary => {
-                let pair = match e.secondary_name.as_deref() {
-                    Some(b) if !b.is_empty() && !e.primary_name.is_empty() => {
-                        format!("{} & {}", e.primary_name, b)
-                    }
-                    Some(b) if e.primary_name.is_empty() => b.to_owned(),
-                    _ if !e.primary_name.is_empty() => e.primary_name.clone(),
-                    _ => "Partnership".to_owned(),
-                };
-                format!("{pair} — {}{} anniversary", e.years, ordinal_suffix(e.years))
+                let pair = if name.is_empty() { "Partnership" } else { name.as_str() };
+                format!("{pair} — {}{ordinal} anniversary", e.years)
             }
         };
         Self {
@@ -81,6 +90,7 @@ impl From<DomainEvent> for UpcomingEvent {
             partnership_id: e.partnership_id,
             partner_a_id: e.partner_a_id,
             partner_b_id: e.partner_b_id,
+            name,
             label,
         }
     }
@@ -89,6 +99,62 @@ impl From<DomainEvent> for UpcomingEvent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn event(
+        kind: UpcomingKind,
+        primary: &str,
+        secondary: Option<&str>,
+        years: u32,
+    ) -> DomainEvent {
+        DomainEvent {
+            kind,
+            next_date: time::macros::date!(2027 - 01 - 14),
+            years,
+            person_id: None,
+            partnership_id: None,
+            partner_a_id: None,
+            partner_b_id: None,
+            primary_name: primary.to_owned(),
+            secondary_name: secondary.map(ToOwned::to_owned),
+        }
+    }
+
+    #[test]
+    fn sends_the_person_name_apart_from_the_english_label() {
+        let birthday = UpcomingEvent::from(event(UpcomingKind::Birthday, "Lars Krause", None, 42));
+        assert_eq!(birthday.name, "Lars Krause");
+        assert_eq!(birthday.years, 42);
+        assert_eq!(birthday.label, "Lars Krause — 42nd birthday");
+
+        let memorial =
+            UpcomingEvent::from(event(UpcomingKind::DeathAnniversary, "Hannelore Müller", None, 7));
+        assert_eq!(memorial.name, "Hannelore Müller");
+        assert_eq!(memorial.label, "Hannelore Müller — 7th memorial");
+    }
+
+    #[test]
+    fn names_both_partners_of_an_anniversary() {
+        let both =
+            UpcomingEvent::from(event(UpcomingKind::WeddingAnniversary, "Anna", Some("Klaus"), 30));
+        assert_eq!(both.name, "Anna & Klaus");
+        assert_eq!(both.label, "Anna & Klaus — 30th anniversary");
+
+        let second_only =
+            UpcomingEvent::from(event(UpcomingKind::WeddingAnniversary, "", Some("Klaus"), 1));
+        assert_eq!(second_only.name, "Klaus");
+
+        let first_only =
+            UpcomingEvent::from(event(UpcomingKind::WeddingAnniversary, "Anna", Some(""), 3));
+        assert_eq!(first_only.name, "Anna");
+        assert_eq!(first_only.label, "Anna — 3rd anniversary");
+    }
+
+    #[test]
+    fn leaves_the_name_empty_when_no_partner_is_known() {
+        let nameless = UpcomingEvent::from(event(UpcomingKind::WeddingAnniversary, "", None, 21));
+        assert_eq!(nameless.name, "");
+        assert_eq!(nameless.label, "Partnership — 21st anniversary");
+    }
 
     #[test]
     fn ordinal_suffix_handles_teens_and_units() {

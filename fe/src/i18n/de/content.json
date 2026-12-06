@@ -14,6 +14,9 @@
         "related": {
             "heading": "Mehr über My Family Tree"
         },
+        "figure": {
+            "enlarge": "Bild in voller Größe öffnen"
+        },
         "cta": {
             "title": "Starte Deinen Stammbaum",
             "body": "My Family Tree ist kostenlos. Du meldest Dich mit Deiner E-Mail-Adresse an; ein Passwort brauchst Du nicht."
@@ -47,12 +50,31 @@
                         "Ein Klick auf eine Person öffnet ihr Profil mit Angaben, Beziehungen, Kontaktdaten und Foto.",
                         "Wähle geschwungene oder eckige Verbindungslinien, je nachdem, was sich für Deine Familie besser liest.",
                         "Markiere Deine wichtigsten Menschen als Favoriten; der Stern erscheint auf ihrer Karte."
+                    ],
+                    "images": [
+                        {
+                            "id": "treeAngular",
+                            "alt": "Die Stammbaumansicht mit eckigen Verbindungslinien: drei Generationen einer Familie, jede Person auf einer Karte.",
+                            "caption": "Eckige Verbindungslinien."
+                        },
+                        {
+                            "id": "treeCurved",
+                            "alt": "Derselbe Stammbaum mit geschwungenen Verbindungslinien.",
+                            "caption": "Derselbe Stammbaum mit geschwungenen Linien."
+                        }
                     ]
                 },
                 {
                     "heading": "Eine Abstammungslinie verfolgen",
                     "paragraphs": [
                         "Fährst Du mit der Maus über eine Person, leuchtet ihre direkte Linie auf: Vorfahren, Nachkommen und Partner. Ist „Hervorheben“ eingeschaltet, bleibt die Linie nach einem Klick stehen, und Du kannst Dich durch einen großen Stammbaum bewegen, ohne sie zu verlieren."
+                    ],
+                    "images": [
+                        {
+                            "id": "lineage",
+                            "alt": "Ein Stammbaum, in dem Vorfahren, Nachkommen und Partnerin einer Person orange umrandet sind, alle anderen sind abgedunkelt.",
+                            "caption": "Die Linie einer Person hervorgehoben: Vorfahren oben, Nachkommen unten."
+                        }
                     ]
                 },
                 {
@@ -60,6 +82,13 @@
                     "paragraphs": [
                         "Der Vergleichen-Modus beantwortet die Frage, die bei jedem Familienfest aufkommt. Wähle zwei Personen, und der Stammbaum nennt ihre Beziehung, etwa Großtante, Cousine 2. Grades oder Schwager, und hebt den Weg hervor, der sie verbindet.",
                         "Die Bezeichnungen folgen der Sprache, die Du nutzt: deutsche Begriffe auf der deutschen Seite, englische wie second cousin once removed auf der englischen."
+                    ],
+                    "images": [
+                        {
+                            "id": "compare",
+                            "alt": "Vergleichsmodus: Zwei Personen sind mit 1 und 2 markiert, der Weg zwischen ihnen ist hervorgehoben und ein Banner nennt sie Cousins 2. Grades.",
+                            "caption": "Der Vergleichsmodus nennt die Verwandtschaft und zeigt den Weg."
+                        }
                     ]
                 },
                 {
@@ -160,6 +189,13 @@
                     "heading": "Die Seite Anstehende Termine",
                     "paragraphs": [
                         "Dieselben Daten findest Du in der Anwendung auf der Seite mit den anstehenden Terminen, mit Filtern für Geburtstage, Jahrestage und Favoriten. Seite und E-Mail werden auf dieselbe Weise berechnet und stimmen deshalb immer überein."
+                    ],
+                    "images": [
+                        {
+                            "id": "upcoming",
+                            "alt": "Die Seite Anstehende Termine: eine Liste von Geburtstagen und einem Gedenktag mit Datum, dazu Filter für Geburtstage, Jahrestage und Favoriten.",
+                            "caption": "Die Seite Anstehende Termine."
+                        }
                     ]
                 },
                 {
@@ -210,6 +246,13 @@
                     "heading": "Ein Konto, mehrere Familien",
                     "paragraphs": [
                         "Du kannst zu mehreren Familien gehören, in jeder mit einer anderen Rolle, zum Beispiel Inhaber:in Deiner eigenen Familie und Mitglied in der Deines Partners, und in der Anwendung zwischen ihnen wechseln. Im Audit-Log jeder Familie sehen Admins, wer was geändert hat."
+                    ],
+                    "images": [
+                        {
+                            "id": "auditLog",
+                            "alt": "Das Audit-Log: eine Tabelle mit Zeitpunkt, Akteur, Aktion und betroffener Person, dazu Filter für Datum, Aktion und Entität.",
+                            "caption": "Das Audit-Log einer Familie, sichtbar für Admins und die Inhaberin oder den Inhaber."
+                        }
                     ]
                 }
             ]
@@ -325,6 +368,13 @@
                     "heading": "Angeheiratet: verschwägert statt blutsverwandt",
                     "paragraphs": [
                         "Blutsverwandt ist, wer gemeinsame Vorfahren hat. Durch eine Ehe kommt die Schwägerschaft hinzu: Die Verwandten Deines Ehepartners sind mit Dir verschwägert, etwa Schwiegereltern und Schwager. Der Schwippschwager ist kein Schwager im rechtlichen Sinn, sondern der Ehepartner eines Geschwisters Deines Ehepartners oder ein Geschwister des Ehepartners Deiner Schwester oder Deines Bruders. Der Vergleichen-Modus in My Family Tree nennt Schwieger- und Stiefbeziehungen für zwei beliebige Personen in Deinem Stammbaum."
+                    ],
+                    "images": [
+                        {
+                            "id": "compare",
+                            "alt": "Vergleichsmodus in My Family Tree: Der Weg zwischen zwei Urenkeln derselben Person ist hervorgehoben, sie werden als Cousins 2. Grades benannt.",
+                            "caption": "Cousins 2. Grades im Vergleichsmodus: Beide zählen drei Generationen bis zum gemeinsamen Vorfahren."
+                        }
                     ]
                 }
             ]

@@ -98,6 +98,43 @@ describe('ContentPageView', () => {
         expect(other.find('[data-testid="content-screenshot-light"]').exists()).toBe(false)
     })
 
+    it('shows a section screenshot as a thumbnail that links the full-size image', async () => {
+        const w = await mountPage('/en/features/birthday-reminders')
+        const figure = w.get('[data-testid="content-figure-upcoming"]')
+        const img = figure.get('img')
+        expect(img.attributes('src')).toContain('upcoming-480')
+        expect(img.attributes('srcset')).toMatch(/upcoming-480\S* 480w, \S*upcoming-full\S* 558w$/)
+        expect(img.attributes('width')).toBe('558')
+        expect(img.attributes('height')).toBe('698')
+        expect(img.attributes('loading')).toBe('lazy')
+        expect(img.attributes('alt')).toContain('Upcoming dates page')
+        const link = figure.get('a')
+        expect(link.attributes('href')).toContain('upcoming-full')
+        expect(link.attributes('title')).toBe('Open the image at full size')
+        expect(figure.get('figcaption').text()).not.toBe('')
+    })
+
+    it('puts two screenshots of one section side by side with half-width sizes', async () => {
+        const w = await mountPage('/de/features/family-tree', 'de')
+        const pair = w.get('.content-page__figures--pair')
+        const imgs = pair.findAll('img')
+        expect(imgs).toHaveLength(2)
+        expect(imgs[0]?.attributes('src')).toContain('tree-angular-720')
+        expect(imgs[1]?.attributes('src')).toContain('tree-curved-720')
+        for (const img of imgs) expect(img.attributes('sizes')).toContain('352px')
+        expect(pair.text()).toContain('Eckige Verbindungslinien')
+        // The single screenshots of the page use the full column width.
+        expect(w.get('[data-testid="content-figure-lineage"] img').attributes('sizes')).toContain('720px')
+        expect(w.get('[data-testid="content-figure-compare"] a').attributes('title')).toBe(
+            'Bild in voller Größe öffnen',
+        )
+    })
+
+    it('has no figures on a page without screenshots', async () => {
+        const w = await mountPage('/en/features/relationships')
+        expect(w.find('.content-page__figures').exists()).toBe(false)
+    })
+
     it('renders nothing on a route that is not a content page', async () => {
         const w = await mountPage('/en/auth/sign-in')
         expect(w.find('article').exists()).toBe(false)

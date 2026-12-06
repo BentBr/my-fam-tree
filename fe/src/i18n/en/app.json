@@ -273,8 +273,14 @@
         },
         "filter": {
             "birthday": "Birthday",
-            "anniversary": "Jahrestag",
+            "anniversary": "Anniversary",
             "favourites": "Favourites"
+        },
+        "label": {
+            "birthday": "{name} — {ordinal} birthday",
+            "wedding_anniversary": "{name} — {ordinal} anniversary",
+            "death_anniversary": "{name} — {ordinal} memorial",
+            "partnership": "Partnership"
         },
         "kinds": {
             "birthday": "Birthday",

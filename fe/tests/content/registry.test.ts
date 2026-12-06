@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
+import { CONTENT_IMAGES, contentImageSrcset } from '@/content/images'
 import deContent from '@/i18n/de/content.json'
 import enContent from '@/i18n/en/content.json'
 import { ALL_CONTENT_PAGES, readContentSections } from '@/utils/contentPages'
@@ -72,6 +73,48 @@ describe('content registry', () => {
             const en = pageCopy('en', page.key)['meta'] as Record<string, string>
             const de = pageCopy('de', page.key)['meta'] as Record<string, string>
             expect(de['description']).not.toBe(en['description'])
+        }
+    })
+})
+
+describe('content screenshots', () => {
+    const imagesOf = (locale: keyof typeof catalogues, key: string) =>
+        readContentSections(pageCopy(locale, key)['sections'], asText).map((section) => section.images)
+
+    it('uses the same known images in the same sections of both locales, each with alt text and caption', () => {
+        for (const page of ALL_CONTENT_PAGES) {
+            const en = imagesOf('en', page.key)
+            const de = imagesOf('de', page.key)
+            expect(de.map((images) => images.map((i) => i.id))).toEqual(en.map((images) => images.map((i) => i.id)))
+            for (const [locale, sections] of [
+                ['en', en],
+                ['de', de],
+            ] as const) {
+                const raw = (pageCopy(locale, page.key)['sections'] as { images?: unknown[] }[]).map(
+                    (section) => section.images?.length ?? 0,
+                )
+                // Nothing was dropped as unknown or unlabelled.
+                expect(sections.map((images) => images.length)).toEqual(raw)
+                for (const image of sections.flat()) {
+                    expect(image.alt.length, `${locale} ${page.key} ${image.id} alt`).toBeGreaterThanOrEqual(20)
+                    expect(image.caption, `${locale} ${page.key} ${image.id} caption`).not.toBe('')
+                }
+            }
+        }
+    })
+
+    it('shows every screenshot on at least one page', () => {
+        const used = new Set(ALL_CONTENT_PAGES.flatMap((page) => imagesOf('en', page.key).flat()).map((i) => i.id))
+        expect([...used].sort()).toEqual(Object.keys(CONTENT_IMAGES).sort())
+    })
+
+    it('offers thumbnails narrower than the full image, narrowest first', () => {
+        for (const [id, image] of Object.entries(CONTENT_IMAGES)) {
+            const widths = image.thumbnails.map((thumb) => thumb.width)
+            expect(widths.length, id).toBeGreaterThanOrEqual(1)
+            expect(widths, id).toEqual([...widths].sort((a, b) => a - b))
+            expect(Math.max(...widths), id).toBeLessThan(image.width)
+            expect(contentImageSrcset(image).split(', ').at(-1), id).toMatch(new RegExp(` ${String(image.width)}w$`))
         }
     })
 })

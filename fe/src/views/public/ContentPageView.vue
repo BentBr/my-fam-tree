@@ -6,7 +6,7 @@
  * `router/contentRoutes.ts`); everything shown comes from the page's copy
  * under `content.<key>` in the i18n catalogues: eyebrow (the group), `h1`,
  * lede, sections (`h2`, paragraphs, an optional bullet `list` or numbered
- * `steps`), then links to the other content pages and a call to action.
+ * `steps`, optional screenshots), then links to the other content pages and a call to action.
  *
  * Head metadata (title, description, canonical, hreflang, the Article and
  * BreadcrumbList JSON-LD) comes from `useRouteMeta`, like every other page.
@@ -15,6 +15,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
+import ContentFigure from '@/components/common/ContentFigure.vue'
 import TreeScreenshot from '@/components/common/TreeScreenshot.vue'
 import ContentLinks from '@/components/layout/ContentLinks.vue'
 import { useLocalizedPath } from '@/composables/useLocalizedPath'
@@ -36,6 +37,11 @@ const sections = computed(() => readContentSections(i18n.tm(`content.${key.value
 
 // The tree screenshot is the one image there is, and it belongs to the
 // page about the tree.
+// Rendered width of a section screenshot: the 720px column, or half of it
+// when two stand side by side (they stack below 600px).
+const SINGLE_SIZES = '(max-width: 768px) 100vw, 720px'
+const PAIR_SIZES = '(max-width: 600px) 100vw, 352px'
+
 const showScreenshot = computed(() => key.value === 'familyTree')
 </script>
 
@@ -65,6 +71,20 @@ const showScreenshot = computed(() => key.value === 'familyTree')
             <ul v-else-if="section.list.length > 0" class="content-page__list" data-testid="content-list">
                 <li v-for="(item, i) in section.list" :key="i">{{ item }}</li>
             </ul>
+            <div
+                v-if="section.images.length > 0"
+                class="content-page__figures"
+                :class="{ 'content-page__figures--pair': section.images.length > 1 }"
+            >
+                <ContentFigure
+                    v-for="image in section.images"
+                    :key="image.id"
+                    :image-id="image.id"
+                    :alt="image.alt"
+                    :caption="image.caption"
+                    :sizes="section.images.length > 1 ? PAIR_SIZES : SINGLE_SIZES"
+                />
+            </div>
         </section>
 
         <aside class="content-page__related" data-testid="content-related">
@@ -143,6 +163,17 @@ const showScreenshot = computed(() => key.value === 'familyTree')
     display: flex;
     flex-direction: column;
     gap: 6px;
+}
+.content-page__figures {
+    margin: 20px 0 8px;
+    display: grid;
+    gap: 16px;
+}
+@media (min-width: 600px) {
+    .content-page__figures--pair {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
 }
 .content-page__related {
     margin-top: 48px;

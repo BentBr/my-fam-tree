@@ -63,8 +63,8 @@ describe('readContentSections', () => {
             identity,
         )
         expect(sections).toEqual([
-            { heading: 'A', paragraphs: ['one', 'two'], list: ['x', 'y'], ordered: false },
-            { heading: 'B', paragraphs: [], list: ['first', 'second'], ordered: true },
+            { heading: 'A', paragraphs: ['one', 'two'], list: ['x', 'y'], ordered: false, images: [] },
+            { heading: 'B', paragraphs: [], list: ['first', 'second'], ordered: true, images: [] },
         ])
     })
 
@@ -73,14 +73,37 @@ describe('readContentSections', () => {
             [null, 'text', { paragraphs: ['no heading'] }, { heading: 'ok', paragraphs: 'not a list' }],
             identity,
         )
-        expect(sections).toEqual([{ heading: 'ok', paragraphs: [], list: [], ordered: false }])
+        expect(sections).toEqual([{ heading: 'ok', paragraphs: [], list: [], ordered: false, images: [] }])
         expect(readContentSections(undefined, identity)).toEqual([])
         expect(readContentSections({ heading: 'x' }, identity)).toEqual([])
+    })
+
+    it('reads the screenshots of a section and drops unknown or unlabelled ones', () => {
+        const [section] = readContentSections(
+            [
+                {
+                    heading: 'h',
+                    images: [
+                        { id: 'compare', alt: 'two people compared', caption: 'c' },
+                        { id: 'upcoming', alt: 'a list' },
+                        { id: 'nope', alt: 'unknown image' },
+                        { id: 'lineage', alt: '' },
+                        'text',
+                    ],
+                },
+            ],
+            identity,
+        )
+        expect(section?.images).toEqual([
+            { id: 'compare', alt: 'two people compared', caption: 'c' },
+            { id: 'upcoming', alt: 'a list', caption: '' },
+        ])
+        expect(readContentSections([{ heading: 'h', images: 'compare' }], identity)[0]?.images).toEqual([])
     })
 
     it('runs every message through the resolver and skips empty results', () => {
         const resolve = (message: unknown): string => (message === 'skip' ? '' : `<${String(message)}>`)
         const [section] = readContentSections([{ heading: 'h', paragraphs: ['p', 'skip'] }], resolve)
-        expect(section).toEqual({ heading: '<h>', paragraphs: ['<p>'], list: [], ordered: false })
+        expect(section).toEqual({ heading: '<h>', paragraphs: ['<p>'], list: [], ordered: false, images: [] })
     })
 })

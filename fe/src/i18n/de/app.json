@@ -280,6 +280,12 @@
             "anniversary": "Jahrestag",
             "favourites": "Favoriten"
         },
+        "label": {
+            "birthday": "{name} — {ordinal} Geburtstag",
+            "wedding_anniversary": "{name} — {ordinal} Jahrestag",
+            "death_anniversary": "{name} — {ordinal} Gedenktag",
+            "partnership": "Partnerschaft"
+        },
         "kinds": {
             "birthday": "Geburtstag",
             "wedding_anniversary": "Hochzeitstag",

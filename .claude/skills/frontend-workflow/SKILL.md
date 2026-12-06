@@ -157,6 +157,10 @@ other route is served the SPA shell (`fe/index.html`).
   `fe/tests/content/registry.test.ts`). `VITE_CONTENT_PAGES=false` at build time removes the
   pages, the menu entry and every link; anything else leaves them on. nginx serves them as
   prerendered files (`try_files $uri $uri.html`), so they need no `$spa_route` entry.
+- **The shell exists in two languages.** `fe/scripts/generate-shell.js` writes
+  `dist/index.de.html` from `dist/index.html` at build time (language, title, descriptions);
+  nginx serves it for `/de/…` app routes and 404s. A change to those tags in `fe/index.html`
+  must keep the script's replacements matching, or the build fails.
 - **Fonts are self-hosted** (`@fontsource/*`, imported in `fe/src/main.ts`). No third-party
   requests from the public site; the data policy says so.
 

@@ -4,6 +4,7 @@
 //   assets/sloth.png         → favicons + responsive sloth icon
 //   assets/sloth-family.png  → Open Graph image + Home-hero webp
 //   assets/example-*.png     → marketing tree-screenshot webps
+//   assets/<screenshot>.png  → content-page thumbnails + full-size webps
 //
 // Run via `pnpm generate:images` (wired before `vite build` in the fe
 // package.json). Idempotent — safe to re-run; sharp overwrites in place.
@@ -46,6 +47,7 @@ const feRoot = path.resolve(__dirname, '..')
 const assetsDir = path.resolve(feRoot, '..', 'assets')
 const publicBrandDir = path.join(feRoot, 'public', 'brand')
 const srcBrandDir = path.join(feRoot, 'src', 'assets', 'brand')
+const srcContentDir = path.join(feRoot, 'src', 'assets', 'content')
 
 // `sloth-center.png` is the centred / tighter crop of the original
 // sloth — favicons + the in-app icon all derive from it so the head
@@ -97,6 +99,14 @@ async function generateFavicons() {
     const apple = path.join(publicBrandDir, 'apple-touch-icon.png')
     await (await loadSlothSquare()).resize(180, 180).png().toFile(apple)
     console.log('  public/brand/apple-touch-icon.png (180 × 180)')
+
+    // Web app manifest icons (`public/manifest.webmanifest`): the sizes
+    // Android asks for when the site is added to the home screen.
+    for (const size of [192, 512]) {
+        const out = path.join(publicBrandDir, `icon-${size}.png`)
+        await (await loadSlothSquare()).resize(size, size).png().toFile(out)
+        console.log(`  public/brand/icon-${size}.png`)
+    }
 }
 
 async function generateSlothResponsive() {
@@ -161,15 +171,50 @@ async function generateTreeExample() {
     }
 }
 
+// Screenshots shown inside the content pages (`src/content/images.ts`
+// imports the outputs). A page shows a thumbnail and links the full-size
+// image, so every source becomes:
+//   - `<name>-<width>.webp` for each thumbnail width below the source
+//     width (never upscaled), and
+//   - `<name>-full.webp` at the source's own size.
+// A new screenshot is one line here plus an entry in `images.ts`.
+const CONTENT_THUMBNAIL_WIDTHS = [480, 720]
+const CONTENT_IMAGES = [
+    { src: 'tree_rectangular.png', name: 'tree-angular' },
+    { src: 'tree_round.png', name: 'tree-curved' },
+    { src: 'direct_relation.png', name: 'lineage' },
+    { src: 'relates_how.png', name: 'compare' },
+    { src: 'upcoming.png', name: 'upcoming' },
+    { src: 'audit.png', name: 'audit-log' },
+]
+
+async function generateContentImages() {
+    for (const { src, name } of CONTENT_IMAGES) {
+        const source = path.join(assetsDir, src)
+        const { width, height } = await sharp(source).metadata()
+        for (const thumb of CONTENT_THUMBNAIL_WIDTHS.filter((w) => w < width)) {
+            const out = path.join(srcContentDir, `${name}-${thumb}.webp`)
+            await sharp(source).resize(thumb, null).webp({ quality: 86 }).toFile(out)
+            console.log(`  src/assets/content/${name}-${thumb}.webp`)
+        }
+        await sharp(source)
+            .webp({ quality: 90 })
+            .toFile(path.join(srcContentDir, `${name}-full.webp`))
+        console.log(`  src/assets/content/${name}-full.webp (${width} × ${height})`)
+    }
+}
+
 async function main() {
     console.log('Generating brand assets …')
     await ensureDir(publicBrandDir)
     await ensureDir(srcBrandDir)
+    await ensureDir(srcContentDir)
     await generateFavicons()
     await generateSlothResponsive()
     await generateOgImage()
     await generateHeroImage()
     await generateTreeExample()
+    await generateContentImages()
     console.log('Done.')
 }
 

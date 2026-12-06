@@ -4763,11 +4763,12 @@
       },
       "UpcomingEvent": {
         "type": "object",
-        "description": "One enumerated future date as sent on the wire.\n\n`kind` is one of `birthday`, `wedding_anniversary`, `death_anniversary`.\n`person_id` is set for `birthday`/`death_anniversary`; `partnership_id`\n(+ both partner ids) for `wedding_anniversary`. `label` is pre-rendered\nserver-side so the FE doesn't re-derive the \"Nth birthday\" phrasing.",
+        "description": "One enumerated future date as sent on the wire.\n\n`kind` is one of `birthday`, `wedding_anniversary`, `death_anniversary`.\n`person_id` is set for `birthday`/`death_anniversary`; `partnership_id`\n(+ both partner ids) for `wedding_anniversary`. `name` is who the date\nbelongs to: the person, or `A & B` for a partnership (one name when only\none is known, empty when neither is). `label` is the same line rendered\nin English (\"Anna — 40th birthday\").",
         "required": [
           "kind",
           "next_date",
           "years",
+          "name",
           "label"
         ],
         "properties": {
@@ -4775,6 +4776,9 @@
             "type": "string"
           },
           "label": {
+            "type": "string"
+          },
+          "name": {
             "type": "string"
           },
           "next_date": {
