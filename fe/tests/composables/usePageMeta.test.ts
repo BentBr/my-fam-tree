@@ -96,7 +96,7 @@ describe('usePageMeta via useRouteMeta', () => {
         expect(headTags).toContain('https://my-fam-tree.eu/brand/og-1200x630.png')
         expect(headTags).toContain('property="og:url"')
         expect(headTags).toContain('property="og:locale"')
-        expect(headTags).toContain('content="en_US"')
+        expect(headTags).toContain('content="en_GB"')
         expect(headTags).toContain('property="og:locale:alternate"')
         expect(headTags).toContain('content="de_DE"')
 
@@ -193,7 +193,7 @@ describe('usePageMeta via useRouteMeta', () => {
         expect(headTags).toContain('<title>Erfasse Deine Familie. Teile was zählt. · My Family Tree</title>')
         expect(headTags).toContain('content="de_DE"') // og:locale flips to German
         // and the alternate flips to English.
-        expect(headTags).toContain('content="en_US"')
+        expect(headTags).toContain('content="en_GB"')
         expect(payload.htmlAttrs).toContain('lang="de"')
     })
 })

@@ -100,7 +100,7 @@ const OG_IMAGE_URL = `${PUBLIC_BASE_URL}${OG_IMAGE_PATH}`
 const VIEWPORT: MetaTag = { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }
 
 function ogLocaleFor(locale: SupportedLocale): string {
-    return locale === 'de' ? 'de_DE' : 'en_US'
+    return locale === 'de' ? 'de_DE' : 'en_GB'
 }
 
 /** Absolute URL for an app path (`canonicalPath` override case). */

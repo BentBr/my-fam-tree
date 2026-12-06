@@ -16,7 +16,7 @@ import { fileURLToPath } from 'url'
 export const SHELL_TITLE = 'My Family Tree · by Slothlike'
 const BRAND_SUFFIX = '· My Family Tree'
 const LOCALES = ['en', 'de']
-const OG_LOCALES = { en: 'en_US', de: 'de_DE' }
+const OG_LOCALES = { en: 'en_GB', de: 'de_DE' }
 const LEGAL_SUFFIXES = ['/imprint', '/data-policy']
 
 /** The prerendered pages: route, file in `dist/`, locale and kind. */

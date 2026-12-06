@@ -38,7 +38,7 @@ function homeHtml(locale: 'en' | 'de', overrides: { head?: string; lang?: string
         <link rel="alternate" hreflang="de" href="${BASE}/de" type="text/html">
         <link rel="alternate" hreflang="x-default" href="${BASE}/en" type="text/html">
         <meta property="og:url" content="${url}">
-        <meta property="og:locale" content="${locale === 'de' ? 'de_DE' : 'en_US'}">
+        <meta property="og:locale" content="${locale === 'de' ? 'de_DE' : 'en_GB'}">
         <meta property="og:title" content="t"><meta property="og:description" content="d">
         <meta property="og:image" content="${BASE}/brand/og-1200x630.png">
         <meta name="twitter:card" content="summary_large_image">
