@@ -24,6 +24,14 @@ export type JsonLdNode = Record<string, unknown>
 
 const FREE_OFFER: JsonLdNode = { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }
 
+/** The Slothlike organisation: publisher of the application, author and publisher of the articles. */
+const ORGANISATION: JsonLdNode = {
+    '@type': 'Organization',
+    '@id': PUBLISHER_ID,
+    name: 'Slothlike',
+    url: 'https://slothlike.eu',
+}
+
 /**
  * `WebApplication` node for the landing page.
  *
@@ -45,12 +53,62 @@ export function webApplicationJsonLd(input: WebApplicationInput): JsonLdNode {
         operatingSystem: 'Any',
         browserRequirements: 'Requires JavaScript',
         offers: FREE_OFFER,
-        publisher: {
-            '@type': 'Organization',
-            '@id': PUBLISHER_ID,
-            name: 'Slothlike',
-            url: 'https://slothlike.eu',
-        },
+        publisher: ORGANISATION,
+    }
+}
+
+export interface ArticleInput {
+    headline: string
+    description: string
+    /** Absolute URL of the article page. */
+    url: string
+    /** Language of the article (`en`, `de`). */
+    locale: string
+    /** Absolute URL of a preview image. */
+    image: string
+    /** Day the content last changed (`YYYY-MM-DD`); also used as the publication date. */
+    lastmod: string
+}
+
+/**
+ * `Article` node for a content page. The registry keeps one date per page,
+ * so `datePublished` and `dateModified` are both that date: the pages were
+ * first published with it, and it moves when their content changes.
+ */
+export function articleJsonLd(input: ArticleInput): JsonLdNode {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: input.headline,
+        description: input.description,
+        url: input.url,
+        inLanguage: input.locale,
+        image: input.image,
+        datePublished: input.lastmod,
+        dateModified: input.lastmod,
+        author: ORGANISATION,
+        publisher: ORGANISATION,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': input.url },
+    }
+}
+
+export interface BreadcrumbItem {
+    name: string
+    /** Absolute URL of the crumb's page. */
+    url: string
+}
+
+/** `BreadcrumbList` node; only crumbs that are real pages belong in it. */
+export function breadcrumbJsonLd(items: readonly BreadcrumbItem[]): JsonLdNode {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.name,
+            item: item.url,
+        })),
     }
 }
 

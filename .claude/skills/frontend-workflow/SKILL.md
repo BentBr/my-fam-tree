@@ -145,10 +145,18 @@ other route is served the SPA shell (`fe/index.html`).
   switches the prerendered markup (`theme-apply`); `fe/src/design-system/themePreference.ts`
   hands the same theme to Vuetify. Never derive first-render markup from the theme: use
   `useResolvedTheme()` (light until mounted) for an icon, or render both variants and switch
-  them in CSS on `[data-theme]` (the screenshot in `HomeView.vue`).
+  them in CSS on `[data-theme]` (`fe/src/components/common/TreeScreenshot.vue`).
 - **A new route needs an nginx entry.** `.docker/fe/nginx.conf` serves the shell only for the
   routes in its `$spa_route` map and answers anything else with 404; arch-tests compare the
   map with `fe/src/router/index.ts`.
+- **Content pages come from a registry and a build flag.** `fe/src/content/pages.json` lists
+  them (`slug`, `key`, `group`, `lastmod`); the copy lives under `content.<key>` in
+  `fe/src/i18n/{en,de}/content.json` and one view (`ContentPageView.vue`) renders them all.
+  Routes, menu, links, prerender list, sitemap and the build check all read the registry, so a
+  new page is one registry line plus copy in both languages (300 to 500 words, enforced by
+  `fe/tests/content/registry.test.ts`). `VITE_CONTENT_PAGES=false` at build time removes the
+  pages, the menu entry and every link; anything else leaves them on. nginx serves them as
+  prerendered files (`try_files $uri $uri.html`), so they need no `$spa_route` entry.
 - **Fonts are self-hosted** (`@fontsource/*`, imported in `fe/src/main.ts`). No third-party
   requests from the public site; the data policy says so.
 

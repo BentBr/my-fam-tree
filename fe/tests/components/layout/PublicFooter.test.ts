@@ -5,6 +5,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import PublicFooter from '@/components/layout/PublicFooter.vue'
 import { i18n } from '@/i18n'
+import { contentRoutes } from '@/router/contentRoutes'
+import { ALL_CONTENT_PAGES } from '@/utils/contentPages'
 
 async function mountFooter() {
     // Locale-prefixed like the real route table — the footer's legal
@@ -16,6 +18,7 @@ async function mountFooter() {
             { path: `/${LANG}`, component: { template: '<div />' } },
             { path: `/${LANG}/imprint`, component: { template: '<div />' } },
             { path: `/${LANG}/data-policy`, component: { template: '<div />' } },
+            ...contentRoutes(),
         ],
     })
     await router.push('/en')
@@ -30,6 +33,26 @@ describe('PublicFooter', () => {
 
     afterEach(() => {
         vi.useRealTimers()
+        vi.unstubAllEnvs()
+    })
+
+    it('links every content page as a plain anchor with the locale prefix', async () => {
+        const w = await mountFooter()
+        const pages = w.get('[data-testid="footer-content-pages"]')
+        expect(pages.findAll('a')).toHaveLength(ALL_CONTENT_PAGES.length)
+        expect(pages.get('[data-testid="footer-content-familyTree"]').attributes('href')).toBe(
+            '/en/features/family-tree',
+        )
+        expect(pages.get('[data-testid="footer-content-privacyFirstGenealogy"]').attributes('href')).toBe(
+            '/en/privacy-first-genealogy',
+        )
+    })
+
+    it('has no content-page links when the content pages are switched off', async () => {
+        vi.stubEnv('VITE_CONTENT_PAGES', 'false')
+        const w = await mountFooter()
+        expect(w.find('[data-testid="footer-content-pages"]').exists()).toBe(false)
+        expect(w.find('[data-testid="footer-imprint"]').exists()).toBe(true)
     })
 
     it('links the LOCALE-PREFIXED imprint + data-policy + shows the locale label', async () => {

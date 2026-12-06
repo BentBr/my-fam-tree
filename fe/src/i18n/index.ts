@@ -5,12 +5,15 @@ import { createI18n } from 'vue-i18n'
 //   - `meta.json`   — SEO/OG strings (`meta.*`) used by `usePageMeta`
 //   - `public.json` — marketing/legal copy (`public.*`) on the prerendered pages
 //   - `app.json`    — everything the authenticated app shows
+//   - `content.json` — the content pages (`content.*`: features, guides, background)
 // The namespaces are disjoint at the top level, so a plain spread
 // reassembles the exact message tree the single-file catalogue had.
 import deApp from './de/app.json'
+import deContent from './de/content.json'
 import deMeta from './de/meta.json'
 import dePublic from './de/public.json'
 import enApp from './en/app.json'
+import enContent from './en/content.json'
 import enMeta from './en/meta.json'
 import enPublic from './en/public.json'
 
@@ -30,8 +33,8 @@ export function createAppI18n() {
         locale: 'en',
         fallbackLocale: 'en',
         messages: {
-            en: { ...enApp, ...enMeta, ...enPublic },
-            de: { ...deApp, ...deMeta, ...dePublic },
+            en: { ...enApp, ...enMeta, ...enPublic, ...enContent },
+            de: { ...deApp, ...deMeta, ...dePublic, ...deContent },
         },
     })
 }

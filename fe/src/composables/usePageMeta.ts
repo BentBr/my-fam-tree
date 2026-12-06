@@ -7,7 +7,8 @@ import type { ResolvableScript } from '@unhead/vue'
 
 import { useLocaleStore } from '@/stores/locale'
 import type { SupportedLocale } from '@/stores/locale'
-import { serializeJsonLd, webApplicationJsonLd } from '@/utils/structuredData'
+import { articleJsonLd, breadcrumbJsonLd, serializeJsonLd, webApplicationJsonLd } from '@/utils/structuredData'
+import type { JsonLdNode } from '@/utils/structuredData'
 
 /**
  * Per-page head metadata — the single source of truth for `<title>`,
@@ -58,10 +59,14 @@ export interface PageMetaDescriptor {
      */
     appRoute?: boolean
     /**
-     * schema.org block to emit as JSON-LD. Only for indexable pages;
-     * ignored on `noindex` / `appRoute` pages.
+     * schema.org blocks to emit as JSON-LD. Only for indexable pages;
+     * ignored on `noindex` / `appRoute` pages. `'webApplication'` is the
+     * landing page; `'article'` (a content page) emits an `Article` and a
+     * `BreadcrumbList` (Home → page) and needs `lastmod`.
      */
-    structuredData?: 'webApplication'
+    structuredData?: 'webApplication' | 'article'
+    /** Day the page's content last changed (`YYYY-MM-DD`), for `'article'`. */
+    lastmod?: string
     /**
      * Absolute path used for `og:url` + `<link rel="canonical">` +
      * hreflang. Defaults to `/` when omitted; the route-meta dispatcher
@@ -176,7 +181,7 @@ export function usePageMeta(descriptor: MaybeRefOrGetter<PageMetaDescriptor>): v
             VIEWPORT,
             { name: 'description', content: description.value },
             { name: 'robots', content: appRoute ? 'noindex, nofollow' : 'index, follow' },
-            { property: 'og:type', content: 'website' },
+            { property: 'og:type', content: d.value.structuredData === 'article' ? 'article' : 'website' },
             { property: 'og:site_name', content: t('meta.siteName') },
             { property: 'og:title', content: title },
             { property: 'og:description', content: description.value },
@@ -209,18 +214,47 @@ export function usePageMeta(descriptor: MaybeRefOrGetter<PageMetaDescriptor>): v
         return links
     })
 
+    // A content page: the article itself, and where it sits below the home page.
+    function articleNodes(lastmod: string): Record<string, JsonLdNode> {
+        const headline = t(d.value.titleKey)
+        return {
+            'ld-article': articleJsonLd({
+                headline,
+                description: description.value,
+                url: canonical.value,
+                locale: locale.locale,
+                image: OG_IMAGE_URL,
+                lastmod,
+            }),
+            'ld-breadcrumb': breadcrumbJsonLd([
+                { name: t('content.breadcrumbHome'), url: localizedUrl(locale.locale, '') },
+                { name: headline, url: canonical.value },
+            ]),
+        }
+    }
+
     // Structured data, only where the page is meant to be indexed.
     const scriptTags = computed<ResolvableScript[]>(() => {
         if (d.value.noindex === true || d.value.appRoute === true) return []
-        if (d.value.structuredData !== 'webApplication') return []
-        const node = webApplicationJsonLd({
-            name: t('meta.siteName'),
-            description: description.value,
-            url: canonical.value,
-            locale: locale.locale,
-            image: OG_IMAGE_URL,
-        })
-        return [{ type: 'application/ld+json', key: 'ld-web-application', textContent: serializeJsonLd(node) }]
+        let nodes: Record<string, JsonLdNode> = {}
+        if (d.value.structuredData === 'webApplication') {
+            nodes = {
+                'ld-web-application': webApplicationJsonLd({
+                    name: t('meta.siteName'),
+                    description: description.value,
+                    url: canonical.value,
+                    locale: locale.locale,
+                    image: OG_IMAGE_URL,
+                }),
+            }
+        } else if (d.value.structuredData === 'article' && d.value.lastmod !== undefined) {
+            nodes = articleNodes(d.value.lastmod)
+        }
+        return Object.entries(nodes).map(([key, node]) => ({
+            type: 'application/ld+json',
+            key,
+            textContent: serializeJsonLd(node),
+        }))
     })
 
     // One reactive getter for the WHOLE head input (officially supported by

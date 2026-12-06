@@ -4,6 +4,9 @@ import { useActiveFamilyStore } from '@/stores/activeFamily'
 import { useAuthStore } from '@/stores/auth'
 import { detectInitialLocale, useLocaleStore, type SupportedLocale } from '@/stores/locale'
 
+import { contentRoutes } from './contentRoutes'
+import { LANG } from './lang'
+
 declare module 'vue-router' {
     interface RouteMeta {
         layout?: 'login' | 'main' | 'public'
@@ -73,8 +76,8 @@ declare module 'vue-router' {
  * `router.push('/tree')` calls resolve through the same normalizer, view
  * code keeps writing clean bare paths and never carries the prefix.
  * Only the PUBLIC pages are prerendered; the rest stays a client SPA.
+ * The prefix pattern (`LANG`) lives in `./lang`, shared with `./contentRoutes`.
  */
-const LANG = ':lang(en|de)'
 
 // A path's first segment that *looks like* a locale tag (`fr`, `pt-BR`)
 // but isn't one we support. Real app segments (`auth`, `tree`, `admin`,
@@ -252,6 +255,8 @@ const routes: RouteRecordRaw[] = [
         },
     },
     // /reminders/* etc. are added in Phase 4b.
+    // ---- Public content pages (prerendered; none when VITE_CONTENT_PAGES=false) ----
+    ...contentRoutes(),
     // ---- Locale normalizer (must stay LAST — lowest match priority) ----
     // Catches every path the records above don't: bare app paths,
     // backend-minted link URLs, unknown locale prefixes, typos. See

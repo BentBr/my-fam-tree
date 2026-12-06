@@ -1,0 +1,9 @@
+[
+    { "slug": "features/family-tree", "key": "familyTree", "group": "features", "lastmod": "2026-12-06" },
+    { "slug": "features/relationships", "key": "relationships", "group": "features", "lastmod": "2026-12-06" },
+    { "slug": "features/birthday-reminders", "key": "birthdayReminders", "group": "features", "lastmod": "2026-12-06" },
+    { "slug": "features/sharing", "key": "sharing", "group": "features", "lastmod": "2026-12-06" },
+    { "slug": "guides/create-a-family-tree", "key": "createFamilyTree", "group": "guides", "lastmod": "2026-12-06" },
+    { "slug": "guides/kinship-terms", "key": "kinshipTerms", "group": "guides", "lastmod": "2026-12-06" },
+    { "slug": "privacy-first-genealogy", "key": "privacyFirstGenealogy", "group": "about", "lastmod": "2026-12-06" }
+]
