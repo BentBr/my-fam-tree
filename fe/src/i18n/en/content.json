@@ -14,6 +14,9 @@
         "related": {
             "heading": "More about My Family Tree"
         },
+        "figure": {
+            "enlarge": "Open the image at full size"
+        },
         "cta": {
             "title": "Start your family tree",
             "body": "My Family Tree is free to use. Sign in with your e-mail address; there is no password to choose."
@@ -47,12 +50,31 @@
                         "Click a person to open their profile with details, relationships, contact details and photo.",
                         "Choose curved or angular connector lines, whichever is easier to read for your family.",
                         "Star the people you care about most as favourites; the star shows on their card."
+                    ],
+                    "images": [
+                        {
+                            "id": "treeAngular",
+                            "alt": "The tree view with angular connector lines: three generations of a family, each person on a card.",
+                            "caption": "Angular connector lines, shown in the German interface."
+                        },
+                        {
+                            "id": "treeCurved",
+                            "alt": "The same family tree with curved connector lines.",
+                            "caption": "The same tree with curved lines."
+                        }
                     ]
                 },
                 {
                     "heading": "Tracing a line of descent",
                     "paragraphs": [
                         "Point at a person and their direct line lights up: their ancestors, their descendants and their partners. In highlight mode a click keeps that line lit, so you can move around a large tree without losing it."
+                    ],
+                    "images": [
+                        {
+                            "id": "lineage",
+                            "alt": "A family tree with one person's ancestors, descendants and partner outlined in orange while everyone else is dimmed.",
+                            "caption": "One person's line lit up: ancestors above, descendants below."
+                        }
                     ]
                 },
                 {
@@ -60,6 +82,13 @@
                     "paragraphs": [
                         "Compare mode answers the question that comes up at every family gathering. Pick two people and the tree names their relation, for example great-aunt, second cousin once removed or sister-in-law, and highlights the path that connects them.",
                         "The names follow the conventions of the language you use: English terms on the English site, German terms such as Großtante or Cousine 2. Grades on the German one."
+                    ],
+                    "images": [
+                        {
+                            "id": "compare",
+                            "alt": "Compare mode: two people are marked 1 and 2, the path between them is highlighted and a banner names them as second cousins.",
+                            "caption": "Compare mode in the German interface: the banner reads “is second cousin of”."
+                        }
                     ]
                 },
                 {
@@ -160,6 +189,13 @@
                     "heading": "The Upcoming dates page",
                     "paragraphs": [
                         "The same dates are listed on the Upcoming dates page in the app, with filters for birthdays, anniversaries and favourites. The page and the e-mail are worked out the same way, so they always agree."
+                    ],
+                    "images": [
+                        {
+                            "id": "upcoming",
+                            "alt": "The Upcoming dates page: a list of birthdays and one memorial day with their dates, and filters for birthdays, anniversaries and favourites.",
+                            "caption": "The Upcoming dates page, shown in the German interface."
+                        }
                     ]
                 },
                 {
@@ -210,6 +246,13 @@
                     "heading": "One account, several families",
                     "paragraphs": [
                         "You can belong to several families with a different role in each, for example owner of your own family and user in your partner's, and switch between them in the app. Admins can see who changed what in each family's audit log."
+                    ],
+                    "images": [
+                        {
+                            "id": "auditLog",
+                            "alt": "The audit log: a table of when, who, which action and which person, with filters for date, action and entity.",
+                            "caption": "The audit log of a family, visible to admins and the owner."
+                        }
                     ]
                 }
             ]
@@ -325,6 +368,13 @@
                     "heading": "Relatives by marriage",
                     "paragraphs": [
                         "In-laws are related through a marriage. Your partner's parents are your parents-in-law; your partner's siblings and your siblings' partners are your brothers- and sisters-in-law; your children's partners are your sons- and daughters-in-law. In My Family Tree, compare mode names these relations for any two people in your tree."
+                    ],
+                    "images": [
+                        {
+                            "id": "compare",
+                            "alt": "Compare mode in My Family Tree: the path between two great-grandchildren of the same person is highlighted and they are named second cousins.",
+                            "caption": "Second cousins in compare mode: both count three generations up to the shared ancestor."
+                        }
                     ]
                 }
             ]
