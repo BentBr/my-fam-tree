@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.28](https://github.com/BentBr/my-fam-tree/compare/core-v0.1.27...core-v0.1.28) (2026-12-06)
+
+
+### Features
+
+* **fe:** show screenshots with thumbnails on the content pages ([3ac934f](https://github.com/BentBr/my-fam-tree/commit/3ac934fe4df2173e5ec91642b58f4bee48175b88))
+
+
+### Bug Fixes
+
+* **fe:** serve a German shell on /de app routes and add a manifest ([05b1343](https://github.com/BentBr/my-fam-tree/commit/05b13436a3e1f95c7629d78f1d44395389e7fa3b))
+* **fe:** write the upcoming dates in the user's language ([32d7190](https://github.com/BentBr/my-fam-tree/commit/32d7190a9964043e1755decbbb9135b2e17292a3))
+
 ## [0.1.27](https://github.com/BentBr/my-fam-tree/compare/core-v0.1.26...core-v0.1.27) (2026-12-06)
 
 
