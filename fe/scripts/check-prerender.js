@@ -16,9 +16,11 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { contentPagesEnabled, readContentPages } from './content-pages.js'
+import { GERMAN_SHELL_FILE, GERMAN_SHELL_TITLE } from './generate-shell.js'
 
 /** `<title>` of the SPA shell; a prerendered page that still has it lost its head. */
 export const SHELL_TITLE = 'My Family Tree · by Slothlike'
+const SHELL_TITLES = { en: SHELL_TITLE, de: GERMAN_SHELL_TITLE }
 const BRAND_SUFFIX = '· My Family Tree'
 const LOCALES = ['en', 'de']
 const OG_LOCALES = { en: 'en_GB', de: 'de_DE' }
@@ -219,13 +221,39 @@ export function checkPage(html, page, baseUrl) {
 }
 
 /** Problems of the SPA shell (`index.html`), served for every app route. */
-export function checkShell(html) {
+export function checkShell(html, locale = 'en') {
     const problems = []
     const head = readHead(html)
+    if (head.lang !== locale) problems.push(`<html lang> is "${head.lang}", expected "${locale}"`)
+    if (head.title !== SHELL_TITLES[locale]) {
+        problems.push(`title is "${head.title}", expected "${SHELL_TITLES[locale]}"`)
+    }
+    if (!/<link\s+rel=["']?manifest["']?\s+href=["']?\/manifest\.webmanifest["']?/.test(html)) {
+        problems.push('link to /manifest.webmanifest is missing')
+    }
     checkNoindex(head, problems)
     checkViewport(head, problems)
     if (/fonts\.(googleapis|gstatic)\.com/.test(html)) problems.push('loads fonts from Google')
     checkThemeScripts(html, problems)
+    return problems
+}
+
+/** Problems of the web app manifest: it must parse and name its icons. */
+export function checkManifest(text) {
+    let manifest
+    try {
+        manifest = JSON.parse(text)
+    } catch {
+        return ['does not parse as JSON']
+    }
+    const problems = []
+    for (const field of ['name', 'short_name', 'start_url', 'display']) {
+        if (typeof manifest[field] !== 'string' || manifest[field] === '') problems.push(`"${field}" is missing`)
+    }
+    const sizes = Array.isArray(manifest.icons) ? manifest.icons.map((icon) => icon.sizes) : []
+    for (const size of ['192x192', '512x512']) {
+        if (!sizes.includes(size)) problems.push(`no ${size} icon`)
+    }
     return problems
 }
 
@@ -265,6 +293,10 @@ export async function checkDist(distDir, baseUrl, env = process.env) {
         results.push({ file: 'de.html', problems: ['description equals the English one: the page is not localised'] })
     }
     record('index.html', await read('index.html'), checkShell)
+    // The German shell nginx serves for `/de/…` app routes.
+    const germanShell = await read(GERMAN_SHELL_FILE)
+    record(GERMAN_SHELL_FILE, germanShell, (html) => checkShell(html, 'de'))
+    record('manifest.webmanifest', await read('manifest.webmanifest'), checkManifest)
     record('robots.txt', await read('robots.txt'), checkRobots)
     return results
 }

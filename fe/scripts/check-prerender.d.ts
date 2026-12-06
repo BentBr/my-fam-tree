@@ -13,6 +13,7 @@ export interface FileProblems {
 export const SHELL_TITLE: string
 export function expectedPages(env?: FlagEnv): PrerenderedPage[]
 export function checkPage(html: string, page: PrerenderedPage, baseUrl: string): string[]
-export function checkShell(html: string): string[]
+export function checkShell(html: string, locale?: 'en' | 'de'): string[]
+export function checkManifest(text: string): string[]
 export function checkRobots(text: string): string[]
 export function checkDist(distDir: string, baseUrl: string, env?: FlagEnv): Promise<FileProblems[]>

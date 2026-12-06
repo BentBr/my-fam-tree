@@ -1,0 +1,25 @@
+{
+    "name": "My Family Tree",
+    "short_name": "Family Tree",
+    "description": "Map your family, share what matters, and never miss a birthday — a privacy-first family tree.",
+    "lang": "en",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#FBF8F4",
+    "theme_color": "#F26A1F",
+    "icons": [
+        {
+            "src": "/brand/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/brand/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

@@ -71,6 +71,12 @@
         <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png" />
         <link rel="icon" type="image/x-icon" href="/brand/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
+        <!--
+            Web app manifest: name, colours and the 192 / 512 icons for
+            "Add to home screen" (`public/manifest.webmanifest`; the icons
+            come from `pnpm generate:images`).
+        -->
+        <link rel="manifest" href="/manifest.webmanifest" />
 
         <!--
             `theme-color` paints the mobile browser chrome to match the

@@ -7,7 +7,7 @@
         "dev": "vite --port 5173",
         "generate:images": "node scripts/generate-images.js",
         "generate:sitemap": "node scripts/generate-sitemap.js",
-        "build": "pnpm run generate:images && vue-tsc --noEmit && vite-ssg build && pnpm run generate:sitemap && pnpm run check:prerender",
+        "build": "pnpm run generate:images && vue-tsc --noEmit && vite-ssg build && node scripts/generate-shell.js && pnpm run generate:sitemap && pnpm run check:prerender",
         "check:prerender": "node scripts/check-prerender.js",
         "preview": "vite preview",
         "lint": "eslint .",

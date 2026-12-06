@@ -99,6 +99,14 @@ async function generateFavicons() {
     const apple = path.join(publicBrandDir, 'apple-touch-icon.png')
     await (await loadSlothSquare()).resize(180, 180).png().toFile(apple)
     console.log('  public/brand/apple-touch-icon.png (180 × 180)')
+
+    // Web app manifest icons (`public/manifest.webmanifest`): the sizes
+    // Android asks for when the site is added to the home screen.
+    for (const size of [192, 512]) {
+        const out = path.join(publicBrandDir, `icon-${size}.png`)
+        await (await loadSlothSquare()).resize(size, size).png().toFile(out)
+        console.log(`  public/brand/icon-${size}.png`)
+    }
 }
 
 async function generateSlothResponsive() {
