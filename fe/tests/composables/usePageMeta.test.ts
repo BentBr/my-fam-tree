@@ -23,9 +23,10 @@ function makeRouter(): Router {
     return createRouter({
         history: createMemoryHistory(),
         routes: [
-            { path: `/${LANG}`, name: 'home', component: Blank },
-            { path: `/${LANG}/imprint`, name: 'imprint', component: Blank },
-            { path: `/${LANG}/data-policy`, name: 'data-policy', component: Blank },
+            { path: `/${LANG}`, name: 'home', component: Blank, meta: { public: true } },
+            { path: `/${LANG}/imprint`, name: 'imprint', component: Blank, meta: { public: true } },
+            { path: `/${LANG}/data-policy`, name: 'data-policy', component: Blank, meta: { public: true } },
+            { path: `/${LANG}/auth/sign-in`, name: 'sign-in', component: Blank, meta: { requiresAuth: false } },
             { path: `/${LANG}/tree`, name: 'tree', component: Blank },
             { path: `/${LANG}/nowhere`, name: 'nowhere', component: Blank },
         ],
@@ -84,6 +85,7 @@ describe('usePageMeta via useRouteMeta', () => {
         expect(headTags).toContain('<title>Map your family. Share what matters. · My Family Tree</title>')
         expect(headTags).toContain('name="description"')
         expect(headTags).toContain('content="index, follow"')
+        expect(headTags).toContain('content="width=device-width, initial-scale=1, viewport-fit=cover"')
 
         // The complete OpenGraph set the spec mandates.
         expect(headTags).toContain('property="og:type"')
@@ -124,26 +126,64 @@ describe('usePageMeta via useRouteMeta', () => {
             expect(headTags).not.toContain('hreflang')
             // Still a branded title.
             expect(headTags).toContain('· My Family Tree</title>')
+            // The viewport is declared by the app on every page (see VIEWPORT).
+            expect(headTags).toContain('viewport-fit=cover')
         }
     })
 
-    it('gives an authenticated route a translated title + description + OG (no hreflang)', async () => {
-        const { payload } = await renderHeadAt('/en/tree')
-        const { headTags } = payload
-        expect(headTags).toContain('<title>Family tree · My Family Tree</title>')
-        expect(headTags).toContain('name="description"')
-        expect(headTags).toContain('property="og:title"')
-        // Self-canonical to the live, locale-prefixed route path.
-        expect(headTags).toContain('rel="canonical"')
-        expect(headTags).toContain('href="https://my-fam-tree.eu/en/tree"')
-        // Authenticated pages are not crawled — no hreflang alternates.
-        expect(headTags).not.toContain('hreflang')
+    it('keeps app and auth routes out of the index but gives them a title + description + OG', async () => {
+        for (const [path, title] of [
+            ['/en/tree', 'Family tree'],
+            ['/en/auth/sign-in', 'Sign in'],
+        ] as const) {
+            const { payload } = await renderHeadAt(path)
+            const { headTags } = payload
+            expect(headTags).toContain(`<title>${title} · My Family Tree</title>`)
+            expect(headTags).toContain('name="description"')
+            expect(headTags).toContain('property="og:title"')
+            // An empty shell to a crawler: noindex, and nothing that would
+            // contradict it or point at another page.
+            expect(headTags).toContain('content="noindex, nofollow"')
+            expect(headTags).not.toContain('index, follow')
+            expect(headTags).not.toContain('rel="canonical"')
+            expect(headTags).not.toContain('property="og:url"')
+            expect(headTags).not.toContain('hreflang')
+            expect(headTags).not.toContain('application/ld+json')
+        }
     })
 
-    it('falls back to the default descriptor for an unmapped route', async () => {
+    it('treats an unmapped route as an app route with the default title', async () => {
         const { payload } = await renderHeadAt('/en/nowhere')
         expect(payload.headTags).toContain('<title>My Family Tree · My Family Tree</title>')
         expect(payload.headTags).toContain('name="description"')
+        expect(payload.headTags).toContain('content="noindex, nofollow"')
+        expect(payload.headTags).not.toContain('rel="canonical"')
+    })
+
+    it('describes the application as WebApplication JSON-LD on the home page, per locale', async () => {
+        for (const locale of ['en', 'de'] as const) {
+            const { payload } = await renderHeadAt(`/${locale}`, locale)
+            const match = /<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s.exec(payload.headTags)
+            expect(match).not.toBeNull()
+            const node = JSON.parse(match?.[1] ?? '{}') as Record<string, unknown>
+            expect(node['@context']).toBe('https://schema.org')
+            expect(node['@type']).toBe('WebApplication')
+            expect(node['name']).toBe('My Family Tree')
+            expect(node['url']).toBe(`https://my-fam-tree.eu/${locale}`)
+            expect(node['inLanguage']).toBe(locale)
+            expect(node['publisher']).toMatchObject({ '@id': 'https://slothlike.eu/#organization' })
+            // The description is the page's own, translated one.
+            const description = /<meta name="description" content="([^"]*)"/.exec(payload.headTags)?.[1]
+            expect(node['description']).toBe(description?.replace(/&amp;/g, '&'))
+            // No price is claimed while that decision is open.
+            expect(node['offers']).toBeUndefined()
+        }
+    })
+
+    it('emits no structured data on the legal pages', async () => {
+        const { payload } = await renderHeadAt('/de/imprint', 'de')
+        expect(payload.headTags).not.toContain('application/ld+json')
+        expect(payload.htmlAttrs).toContain('lang="de"')
     })
 
     it('swaps the resolved tags when the locale switches to German', async () => {

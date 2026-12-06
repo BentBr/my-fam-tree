@@ -50,22 +50,30 @@ describe('HomeView', () => {
         expect(w.text()).toContain('Yours alone.')
     })
 
-    it('mounts the real screenshot image, picking the variant that matches the resolved theme', async () => {
+    it('renders the screenshot in both theme variants so CSS can pick one without a re-render', async () => {
         const w = await mountHome()
-        // The HomeView's screenshot src is now theme-resolved
-        // (`tree-example-{light,dark}-{960,1280}.webp`) AND imported
-        // from `@/assets/brand/` so Vite hashes the URL at build time
-        // (cache-busting fix). In Vitest's jsdom env Vite resolves the
-        // import to a `data:` URL via @vitejs/plugin-vue, so we match
-        // on the filename appearing anywhere in the src string instead
-        // of pinning the full path — the URL shape is implementation
-        // detail of the bundler; the visible filename is what proves
-        // the right variant got selected.
-        const imgs = w.findAll('img')
-        const screenshotSrc = imgs
-            .map((i) => i.attributes('src') ?? '')
-            .find((s) => s.includes('tree-example-light-960') || s.includes('tree-example-dark-960'))
-        expect(screenshotSrc).toBeDefined()
+        // The page is prerendered once for every visitor, so the markup
+        // must not depend on the theme: both variants are present and
+        // `[data-theme]` on <html> decides which one is displayed. The
+        // images are imported from `@/assets/brand/` (hashed by Vite), so
+        // we match on the filename inside the src rather than a full path.
+        const light = w.get('[data-testid="home-screenshot-light"]')
+        const dark = w.get('[data-testid="home-screenshot-dark"]')
+        expect(light.attributes('src')).toContain('tree-example-light-960')
+        expect(dark.attributes('src')).toContain('tree-example-dark-960')
+        expect(light.classes()).toContain('home__screenshot-img--light')
+        expect(dark.classes()).toContain('home__screenshot-img--dark')
+        // Lazy, so the hidden variant is never downloaded.
+        expect(dark.attributes('loading')).toBe('lazy')
+    })
+
+    it('renders the same screenshot markup whatever theme is stored', async () => {
+        localStorage.setItem('my-fam-tree:theme', 'dark')
+        const dark = (await mountHome()).html()
+        localStorage.setItem('my-fam-tree:theme', 'light')
+        const light = (await mountHome()).html()
+        localStorage.removeItem('my-fam-tree:theme')
+        expect(dark).toBe(light)
     })
 
     it('renders the footer CTA button', async () => {

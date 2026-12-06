@@ -1,13 +1,15 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createSSRApp, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
 import { i18n } from '@/i18n'
 import { useUiStore } from '@/stores/ui'
 import { memoryStorage } from '../../helpers/memory-storage'
 
-// Stub the prefers-color-scheme query so `currentResolvedTheme()`
+// Stub the prefers-color-scheme query so `useResolvedTheme()`
 // returns a deterministic value when the store's mode is `system`.
 function stubMatchMedia(prefersDark: boolean): void {
     vi.stubGlobal('matchMedia', (q: string) => ({
@@ -61,5 +63,34 @@ describe('ThemeToggle', () => {
         })
         await w.find('button.b').trigger('click')
         expect(ui.theme).toBe('dark')
+    })
+
+    const iconStubs = {
+        'v-btn': { template: '<button class="b" :aria-label="$attrs[\'aria-label\']"><slot /></button>' },
+        'v-icon': { template: '<i :data-icon="$attrs.icon" />' },
+    }
+
+    it('shows the sun once mounted when the resolved theme is dark', async () => {
+        useUiStore().setTheme('dark')
+        const w = mount(ThemeToggle, { global: { plugins: [i18n], stubs: iconStubs } })
+        await nextTick()
+        expect(w.find('[data-icon="sun"]').exists()).toBe(true)
+        expect(w.find('button.b').attributes('aria-label')).toMatch(/light/i)
+    })
+
+    it('prerenders the light variant whatever theme is stored, so hydration matches', async () => {
+        // The public pages are prerendered once for every visitor; markup
+        // that depended on the stored theme would mismatch on hydration.
+        const pinia = createPinia()
+        setActivePinia(pinia)
+        useUiStore().setTheme('dark')
+        const app = createSSRApp(ThemeToggle)
+        app.use(pinia)
+        app.use(i18n)
+        app.component('VBtn', iconStubs['v-btn'])
+        app.component('VIcon', iconStubs['v-icon'])
+        const html = await renderToString(app)
+        expect(html).toContain('data-icon="moon"')
+        expect(html).not.toContain('data-icon="sun"')
     })
 })

@@ -27,7 +27,7 @@ import { useDisplay } from 'vuetify'
 import { useMe } from '@/api/hooks/users'
 import DefaultAvatar from '@/components/common/DefaultAvatar.vue'
 import { useEdgeStyleSwitch } from '@/composables/useEdgeStyleSwitch'
-import { currentResolvedTheme } from '@/composables/useThemeMode'
+import { useResolvedTheme } from '@/composables/useThemeMode'
 import { useLocaleSwitch } from '@/composables/useLocaleSwitch'
 import { useAuthStore } from '@/stores/auth'
 import { useLocaleStore, type SupportedLocale } from '@/stores/locale'
@@ -62,7 +62,7 @@ const activatorLabel = computed(() => (isAuthed.value ? (auth.user?.email ?? '')
 // away on `smAndDown` and reappear as items inside this menu.
 const showInlineToolsInMenu = computed(() => smAndDown.value)
 
-const resolved = computed(() => currentResolvedTheme(ui.theme))
+const resolved = useResolvedTheme()
 const themeIcon = computed(() => (resolved.value === 'dark' ? 'sun' : 'moon'))
 const themeLabel = computed(() =>
     resolved.value === 'dark' ? t('chrome.theme.switchToLight') : t('chrome.theme.switchToDark'),

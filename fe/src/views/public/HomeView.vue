@@ -14,12 +14,9 @@
  * shared `usePageMeta` composable — the route's `meta` descriptor names
  * the i18n keys, so this view declares no head of its own.
  */
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useLocalizedPath } from '@/composables/useLocalizedPath'
-import { currentResolvedTheme } from '@/composables/useThemeMode'
-import { useUiStore } from '@/stores/ui'
 
 // Importing the brand imagery from `@/assets/` lets Vite hash the
 // resolved URLs (`/assets/sloth-family-960-[hash].webp`) at build time.
@@ -32,23 +29,22 @@ import treeExampleDark960 from '@/assets/brand/tree-example-dark-960.webp'
 import treeExampleDark1280 from '@/assets/brand/tree-example-dark-1280.webp'
 
 const { t } = useI18n()
-const ui = useUiStore()
 // CTA targets carry the active locale in the PRERENDERED HTML so
 // crawlers / no-JS clients keep their language without a redirect hop.
 const localized = useLocalizedPath()
 
-// Tree-screenshot URL pair — swaps between the light and dark variants
-// emitted by `pnpm generate:images` (the script reads
-// `assets/example-light.png` / `example-dark.png` and writes
+// Tree-screenshot variants emitted by `pnpm generate:images` (the script
+// reads `assets/example-light.png` / `example-dark.png` and writes
 // `tree-example-{light,dark}-{960,1280}.webp` into src/assets/brand/).
-// The variant follows the user's resolved theme so the screenshot's
-// chrome matches the surrounding page, including the system→manual
-// override toggle.
-const treeExample = computed(() =>
-    currentResolvedTheme(ui.theme) === 'dark'
-        ? { src: treeExampleDark960, srcset: `${treeExampleDark960} 960w, ${treeExampleDark1280} 1280w` }
-        : { src: treeExampleLight960, srcset: `${treeExampleLight960} 960w, ${treeExampleLight1280} 1280w` },
-)
+// BOTH are rendered and CSS shows the one matching `<html data-theme>`:
+// the page is prerendered once for every visitor, so the markup must not
+// depend on the theme (a JS switch would flash the light screenshot on a
+// dark page and mismatch on hydration). The hidden image is `display:
+// none` and lazy, so it is not downloaded.
+const treeExamples = [
+    { theme: 'light', src: treeExampleLight960, srcset: `${treeExampleLight960} 960w, ${treeExampleLight1280} 1280w` },
+    { theme: 'dark', src: treeExampleDark960, srcset: `${treeExampleDark960} 960w, ${treeExampleDark1280} 1280w` },
+] as const
 
 interface Feature {
     key: 'relations' | 'reminders' | 'privacy'
@@ -113,15 +109,19 @@ const features: Feature[] = [
         <!-- Real tree-view screenshot. Source PNGs live in
              `assets/example-{light,dark}.png` and are turned into the
              two WebP sets by `pnpm generate:images` (output under
-             src/assets/brand/). `treeExample` above resolves to
-             whichever variant matches the visitor's current theme, so
-             the screenshot's UI chrome matches the surrounding page on
-             both light + dark backgrounds. -->
+             src/assets/brand/). Both variants are in the markup; CSS
+             shows the one matching the visitor's current theme, so the
+             screenshot's UI chrome matches the surrounding page on both
+             light + dark backgrounds. -->
         <section class="home__screenshot">
             <figure class="home__screenshot-figure">
                 <img
-                    :src="treeExample.src"
-                    :srcset="treeExample.srcset"
+                    v-for="example in treeExamples"
+                    :key="example.theme"
+                    :class="`home__screenshot-img--${example.theme}`"
+                    :data-testid="`home-screenshot-${example.theme}`"
+                    :src="example.src"
+                    :srcset="example.srcset"
                     sizes="(max-width: 768px) 100vw, 1100px"
                     width="1245"
                     height="732"
@@ -258,6 +258,14 @@ const features: Feature[] = [
     border-radius: var(--r-lg);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
+    display: block;
+}
+/* One screenshot per theme; `<html data-theme>` picks the visible one. */
+.home__screenshot-figure .home__screenshot-img--dark,
+[data-theme='dark'] .home__screenshot-figure .home__screenshot-img--light {
+    display: none;
+}
+[data-theme='dark'] .home__screenshot-figure .home__screenshot-img--dark {
     display: block;
 }
 .home__screenshot-caption {

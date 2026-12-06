@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+import { THEME_STORAGE_KEY } from '@/design-system/themePreference'
 import { safeLocal } from '@/utils/safeStorage'
 
 export interface Toast {
@@ -19,7 +20,8 @@ export interface Toast {
  */
 export type ThemeMode = 'system' | 'light' | 'dark'
 
-const THEME_KEY = 'my-fam-tree:theme'
+// Shared with the pre-paint script in `index.html`, which reads the same key.
+const THEME_KEY = THEME_STORAGE_KEY
 
 /**
  * How the tree draws parent → child connectors. `'curved'` is the smooth

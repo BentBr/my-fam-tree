@@ -79,9 +79,9 @@ const slothlikeDark: ThemeDefinition = {
 
 export const vuetifyTheme = {
     /**
-     * Default before `useThemeMode` has run — should match `:root` in
-     * `tokens.css`. The composable rewrites this immediately on mount
-     * to the user's persisted choice (or the system preference).
+     * Theme of the prerendered markup — should match `:root` in
+     * `tokens.css`. In the browser `main.ts` overrides it with the theme
+     * `index.html` chose before first paint (see `themePreference.ts`).
      */
     defaultTheme: 'slothlikeLight',
     themes: {

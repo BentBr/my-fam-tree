@@ -15,13 +15,14 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { currentResolvedTheme } from '@/composables/useThemeMode'
+import { useResolvedTheme } from '@/composables/useThemeMode'
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
 const { t } = useI18n()
 
-const resolved = computed(() => currentResolvedTheme(ui.theme))
+// Light until mounted, so the prerendered icon hydrates cleanly.
+const resolved = useResolvedTheme()
 // Icon: when the page is currently light, show the moon (= "click to
 // go dark"); when dark, show the sun.
 const icon = computed(() => (resolved.value === 'dark' ? 'sun' : 'moon'))
