@@ -1,6 +1,8 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { contentPageByRouteName } from '@/utils/contentPages'
+
 import { usePageMeta } from './usePageMeta'
 import type { PageMetaDescriptor } from './usePageMeta'
 
@@ -61,6 +63,25 @@ const DEFAULT_META: PageMetaDescriptor = {
 }
 
 /**
+ * Descriptor of a route: its `ROUTE_META` entry, or — for a content page —
+ * one built from the registry (`src/content/pages.json`) with the page's own
+ * `content.<key>.meta.*` copy, hreflang and the article structured data.
+ */
+function descriptorFor(name: string): PageMetaDescriptor {
+    const explicit = ROUTE_META[name]
+    if (explicit !== undefined) return explicit
+    const page = contentPageByRouteName(name)
+    if (page === undefined) return DEFAULT_META
+    return {
+        titleKey: `content.${page.key}.meta.title`,
+        descriptionKey: `content.${page.key}.meta.description`,
+        hreflang: true,
+        structuredData: 'article',
+        lastmod: page.lastmod,
+    }
+}
+
+/**
  * Resolve the active route's descriptor and feed it to `usePageMeta`.
  *
  * Mounted ONCE, at the root (`App.vue`), so every navigation re-targets
@@ -74,7 +95,7 @@ export function useRouteMeta(): void {
 
     const descriptor = computed<PageMetaDescriptor>(() => {
         const name = typeof route.name === 'string' ? route.name : ''
-        const base = ROUTE_META[name] ?? DEFAULT_META
+        const base = descriptorFor(name)
         // Everything outside the public site — the auth flow, the
         // authenticated app, and any route without an entry — is an empty
         // shell to a crawler: mark it so `usePageMeta` emits `noindex` and

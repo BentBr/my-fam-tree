@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
@@ -24,6 +24,8 @@ import { i18n } from '@/i18n'
 
 interface MountOpts {
     sidebar?: 'main' | 'admin' | 'none'
+    /** Layout of the `/` route; `'public'` is where the content-page menu lives. */
+    layout?: 'public' | 'main'
     /** Route to mount on; `/tree` is the named `tree` route. */
     path?: '/' | '/tree'
 }
@@ -38,7 +40,10 @@ async function mountAppBar(opts: MountOpts = {}) {
                 // Only set `meta.sidebar` when the test asked for one; the
                 // type rejects `undefined` for an exact-optional field, so
                 // either supply the value or leave the key off entirely.
-                meta: opts.sidebar === undefined ? {} : { sidebar: opts.sidebar },
+                meta: {
+                    ...(opts.sidebar === undefined ? {} : { sidebar: opts.sidebar }),
+                    ...(opts.layout === undefined ? {} : { layout: opts.layout }),
+                },
             },
             { path: '/tree', name: 'tree', component: { template: '<div />' } },
             { path: '/auth/sign-in', component: { template: '<div />' } },
@@ -62,6 +67,7 @@ async function mountAppBar(opts: MountOpts = {}) {
                 ThemeToggle: { template: '<div class="theme-stub" data-testid="theme-toggle" />' },
                 LanguageMenu: { template: '<div class="lang-stub" data-testid="language-menu" />' },
                 AccountControl: { template: '<div class="account-stub" data-testid="user-menu" />' },
+                ContentNav: { template: '<div data-testid="content-nav" />' },
             },
         },
     })
@@ -71,6 +77,31 @@ describe('AppBar', () => {
     beforeEach(() => {
         setActivePinia(createPinia())
         smAndDown.value = false
+    })
+    afterEach(() => {
+        vi.unstubAllEnvs()
+    })
+
+    it('shows the content-page menu on public pages', async () => {
+        const w = await mountAppBar({ layout: 'public' })
+        expect(w.findAll('[data-testid="content-nav"]')).toHaveLength(1)
+    })
+
+    it('keeps the content-page menu on phones', async () => {
+        smAndDown.value = true
+        const w = await mountAppBar({ layout: 'public' })
+        expect(w.findAll('[data-testid="content-nav"]')).toHaveLength(1)
+    })
+
+    it('hides the content-page menu in the app', async () => {
+        const w = await mountAppBar({ layout: 'main', sidebar: 'main' })
+        expect(w.find('[data-testid="content-nav"]').exists()).toBe(false)
+    })
+
+    it('hides the content-page menu when the content pages are switched off', async () => {
+        vi.stubEnv('VITE_CONTENT_PAGES', 'false')
+        const w = await mountAppBar({ layout: 'public' })
+        expect(w.find('[data-testid="content-nav"]').exists()).toBe(false)
     })
 
     it('shows the edge-style toggle on the tree route', async () => {

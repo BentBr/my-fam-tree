@@ -7,10 +7,15 @@
 // head tags fails instead of shipping. The unit tests of `usePageMeta` cannot
 // see that: they render the head in isolation, while a prerender can drop it
 // (as it did when vite-ssg and the app used different unhead majors).
+//
+// The content pages (`src/content/pages.json`) are expected when the build
+// has them and must be absent when `VITE_CONTENT_PAGES=false`.
 
 import { promises as fs } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+
+import { contentPagesEnabled, readContentPages } from './content-pages.js'
 
 /** `<title>` of the SPA shell; a prerendered page that still has it lost its head. */
 export const SHELL_TITLE = 'My Family Tree · by Slothlike'
@@ -19,8 +24,17 @@ const LOCALES = ['en', 'de']
 const OG_LOCALES = { en: 'en_GB', de: 'de_DE' }
 const LEGAL_SUFFIXES = ['/imprint', '/data-policy']
 
+function contentFiles(locale) {
+    return readContentPages().map((page) => ({
+        route: `/${locale}/${page.slug}`,
+        file: `${locale}/${page.slug}.html`,
+        locale,
+        kind: 'content',
+    }))
+}
+
 /** The prerendered pages: route, file in `dist/`, locale and kind. */
-export function expectedPages() {
+export function expectedPages(env = process.env) {
     return LOCALES.flatMap((locale) => [
         { route: `/${locale}`, file: `${locale}.html`, locale, kind: 'home' },
         ...LEGAL_SUFFIXES.map((suffix) => ({
@@ -29,6 +43,7 @@ export function expectedPages() {
             locale,
             kind: 'legal',
         })),
+        ...(contentPagesEnabled(env) ? contentFiles(locale) : []),
     ])
 }
 
@@ -117,8 +132,10 @@ function checkViewport(head, problems) {
     if (!/viewport-fit=cover/.test(viewport)) problems.push(`viewport is "${viewport}", viewport-fit=cover is missing`)
 }
 
-function checkHome(head, page, baseUrl, problems) {
+// Everything an indexable page (home or content page) needs in its head.
+function checkIndexable(head, page, baseUrl, problems) {
     const url = `${baseUrl}${page.route}`
+    const suffix = page.route.slice(`/${page.locale}`.length)
     if (exactlyOne(head.meta('description'), 'meta description', problems).trim() === '') {
         problems.push('meta description is empty')
     }
@@ -126,7 +143,7 @@ function checkHome(head, page, baseUrl, problems) {
     if (!/\bindex\b/.test(robots) || /noindex/.test(robots)) problems.push(`robots is "${robots}", expected index`)
     const canonical = exactlyOne(head.canonicals, 'canonical link', problems)
     if (canonical !== url) problems.push(`canonical is "${canonical}", expected "${url}"`)
-    const wanted = { en: `${baseUrl}/en`, de: `${baseUrl}/de`, 'x-default': `${baseUrl}/en` }
+    const wanted = { en: `${baseUrl}/en${suffix}`, de: `${baseUrl}/de${suffix}`, 'x-default': `${baseUrl}/en${suffix}` }
     for (const [hreflang, href] of Object.entries(wanted)) {
         if (head.alternates[hreflang] !== href) {
             problems.push(`hreflang ${hreflang} is "${String(head.alternates[hreflang])}", expected "${href}"`)
@@ -139,8 +156,17 @@ function checkHome(head, page, baseUrl, problems) {
     for (const key of ['og:title', 'og:description', 'og:image', 'twitter:card']) {
         if ((head.meta(key)[0] ?? '') === '') problems.push(`${key} is missing`)
     }
-    const app = head.jsonLd.find((node) => node !== null && node['@type'] === 'WebApplication')
     if (head.jsonLd.includes(null)) problems.push('a JSON-LD block does not parse')
+    return url
+}
+
+function jsonLdOfType(head, type) {
+    return head.jsonLd.find((node) => node !== null && node['@type'] === type)
+}
+
+function checkHome(head, page, baseUrl, problems) {
+    const url = checkIndexable(head, page, baseUrl, problems)
+    const app = jsonLdOfType(head, 'WebApplication')
     if (app === undefined) {
         problems.push('WebApplication JSON-LD is missing')
     } else {
@@ -148,6 +174,28 @@ function checkHome(head, page, baseUrl, problems) {
         if (app.inLanguage !== page.locale) problems.push(`JSON-LD inLanguage is "${String(app.inLanguage)}"`)
         if (app.offers?.['@type'] !== 'Offer' || app.offers.price === undefined)
             problems.push('JSON-LD offer is missing')
+    }
+}
+
+function checkContent(head, page, baseUrl, problems) {
+    const url = checkIndexable(head, page, baseUrl, problems)
+    const h1s = (head.raw.match(/<h1\b/gi) ?? []).length
+    if (h1s !== 1) problems.push(`expected one <h1>, found ${String(h1s)}`)
+    const article = jsonLdOfType(head, 'Article')
+    if (article === undefined) {
+        problems.push('Article JSON-LD is missing')
+    } else {
+        if (article.url !== url) problems.push(`Article url is "${String(article.url)}", expected "${url}"`)
+        if (article.inLanguage !== page.locale) problems.push(`Article inLanguage is "${String(article.inLanguage)}"`)
+        if (typeof article.headline !== 'string' || article.headline === '')
+            problems.push('Article headline is missing')
+        if (typeof article.dateModified !== 'string') problems.push('Article dateModified is missing')
+    }
+    const crumbs = jsonLdOfType(head, 'BreadcrumbList')?.itemListElement
+    if (!Array.isArray(crumbs)) {
+        problems.push('BreadcrumbList JSON-LD is missing')
+    } else if (crumbs.length < 2 || crumbs.at(-1)?.item !== url) {
+        problems.push(`BreadcrumbList does not end at "${url}"`)
     }
 }
 
@@ -165,6 +213,7 @@ export function checkPage(html, page, baseUrl) {
     const head = readHead(html)
     checkCommon(head, page, problems)
     if (page.kind === 'home') checkHome(head, page, baseUrl, problems)
+    else if (page.kind === 'content') checkContent(head, page, baseUrl, problems)
     else checkNoindex(head, problems)
     return problems
 }
@@ -191,15 +240,23 @@ export function checkRobots(text) {
 }
 
 /** Run every check over a build directory. Returns `{ file, problems }[]` for files with problems. */
-export async function checkDist(distDir, baseUrl) {
+export async function checkDist(distDir, baseUrl, env = process.env) {
     const results = []
     const read = (file) => fs.readFile(path.join(distDir, file), 'utf8').catch(() => null)
     const record = (file, html, check) => {
         const problems = html === null ? ['file is missing'] : check(html)
         if (problems.length > 0) results.push({ file, problems })
     }
+    if (!contentPagesEnabled(env)) {
+        // A switched-off build must not ship (or index) the content pages.
+        for (const page of LOCALES.flatMap(contentFiles)) {
+            if ((await read(page.file)) !== null) {
+                results.push({ file: page.file, problems: ['content pages are switched off, but this page exists'] })
+            }
+        }
+    }
     const descriptions = {}
-    for (const page of expectedPages()) {
+    for (const page of expectedPages(env)) {
         const html = await read(page.file)
         record(page.file, html, (h) => checkPage(h, page, baseUrl))
         if (html !== null && page.kind === 'home') descriptions[page.locale] = readHead(html).meta('description')[0]

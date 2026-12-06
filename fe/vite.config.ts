@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import vuetify from 'vite-plugin-vuetify'
 
+import { enabledContentPages } from './scripts/content-pages.js'
 import { buildSitemapArtifacts, sitemapContentType } from './scripts/generate-sitemap.js'
 
 // Serve /sitemap.xml, the per-locale sitemaps (+ their `.gz`) and
@@ -84,8 +85,17 @@ function stripSeoFallback(html: string): string {
 // vite-ssg reads `ssgOptions` off the Vite config. `ssgOptions.includedRoutes`
 // is typed via module augmentation that ships with vite-ssg; `defineConfig`
 // accepts the extra key. We only prerender the PUBLIC, locale-prefixed routes —
-// the authenticated app stays a client-rendered SPA.
-const PRERENDER_ROUTES = ['/en', '/de', '/en/imprint', '/de/imprint', '/en/data-policy', '/de/data-policy']
+// the authenticated app stays a client-rendered SPA. The content pages from
+// `src/content/pages.json` join them unless `VITE_CONTENT_PAGES=false`.
+const PRERENDER_ROUTES = [
+    '/en',
+    '/de',
+    '/en/imprint',
+    '/de/imprint',
+    '/en/data-policy',
+    '/de/data-policy',
+    ...enabledContentPages().flatMap((page) => [`/en/${page.slug}`, `/de/${page.slug}`]),
+]
 
 // vite-ssg's `mock: true` installs a `window` for the Node-side prerender but
 // no `CSS` namespace. Vuetify ≥ 4.3 probes `CSS.supports(...)` at module load

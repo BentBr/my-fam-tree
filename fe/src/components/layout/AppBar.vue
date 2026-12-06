@@ -3,8 +3,8 @@
  * Unified application bar — used on every route, public and
  * authenticated. The layout is identical in both modes:
  *
- *   [nav toggle] [brand lockup]    [family switcher]    [lines] [theme] [lang] [account]
- *                                       ↑ auth only      ↑ tree   ↑ always ↑ always ↑ flips by auth
+ *   [nav toggle] [brand lockup]    [family switcher]    [pages] [lines] [theme] [lang] [account]
+ *                                       ↑ auth only      ↑ public ↑ tree   ↑ always ↑ always ↑ flips by auth
  *
  * The brand lockup is a single shared atom (`BrandLogo`), the right-
  * side controls are three more atoms, all in `components/common/`.
@@ -30,7 +30,9 @@ import ThemeToggle from '@/components/common/ThemeToggle.vue'
 import { useLocalizedPath } from '@/composables/useLocalizedPath'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
+import { contentPagesEnabled } from '@/utils/contentPages'
 
+import ContentNav from './ContentNav.vue'
 import FamilySwitcher from './FamilySwitcher.vue'
 
 const auth = useAuthStore()
@@ -59,6 +61,9 @@ const sidebar = computed(() => route.meta['sidebar'])
 const hasSidebar = computed(() => sidebar.value === 'main' || sidebar.value === 'admin')
 const showSidebarToggle = computed(() => hasSidebar.value)
 const showFamilySwitcher = computed(() => auth.status === 'authenticated' && hasSidebar.value)
+// The content-page menu belongs to the public site, and only exists when
+// the build has the content pages (`VITE_CONTENT_PAGES`).
+const showContentNav = computed(() => route.meta.layout === 'public' && contentPagesEnabled())
 </script>
 
 <template>
@@ -73,6 +78,7 @@ const showFamilySwitcher = computed(() => auth.status === 'authenticated' && has
         <BrandLogo :to="localized('/')" size="md" />
         <v-spacer />
         <FamilySwitcher v-if="showFamilySwitcher" class="mr-2" />
+        <ContentNav v-if="showContentNav" class="mr-1" />
         <EdgeStyleToggle v-if="showEdgeStyleToggle" class="mr-1" />
         <ThemeToggle v-if="showInlineTools" class="mr-1" />
         <LanguageMenu v-if="showInlineTools" class="mr-1" />

@@ -86,10 +86,14 @@ jobs:
                     # `VITE_API_BASE_URL` arg only affects the fe image
                     # (Vite bakes it into the bundle at `pnpm build`);
                     # the api / worker Dockerfiles don't declare the
-                    # ARG and silently ignore it.
+                    # ARG and silently ignore it. `VITE_CONTENT_PAGES`
+                    # (fe image only) switches the public content pages:
+                    # on unless the repository variable of the same name
+                    # is set to `false`.
                     build-args: |
                         OCI_SOURCE=https://github.com/${{ github.repository }}
                         OCI_REVISION=${{ github.sha }}
                         VITE_API_BASE_URL=https://api.my-fam-tree.eu
+                        VITE_CONTENT_PAGES=${{ vars.VITE_CONTENT_PAGES || 'true' }}
                     cache-from: type=gha,scope=${{ matrix.image }}
                     cache-to: type=gha,mode=max,scope=${{ matrix.image }}

@@ -10,8 +10,9 @@
 // sitemaps and `/robots.txt` are reachable in dev too — they are NOT
 // locale-prefixed and must never hit the SPA's locale normalizer.
 //
-// Only the marketing pages are indexable: the home page (`/`) gets a
-// sitemap entry per locale + hreflang alternates. The imprint and
+// Only the marketing pages are indexable: the home page (`/`) and the
+// content pages (`src/content/pages.json`, unless `VITE_CONTENT_PAGES=false`)
+// get a sitemap entry per locale + hreflang alternates. The imprint and
 // data-policy URLs are omitted from the sitemap and carry
 // `<meta name="robots" content="noindex, nofollow">` (plus the
 // `X-Robots-Tag` header from nginx). They are NOT disallowed in
@@ -22,6 +23,8 @@ import { promises as fs } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { gzipSync } from 'zlib'
+
+import { enabledContentPages } from './content-pages.js'
 
 const baseUrl = process.env.VITE_BASE_URL || 'https://my-fam-tree.eu'
 
@@ -36,7 +39,15 @@ const locales = ['en', 'de']
 // for readers: set it to today in the same commit that changes the page's
 // text or structure (not for refactors, styling or dependency bumps).
 // A build date here would tell crawlers every page changed on every deploy.
-export const pages = [{ suffix: '', lastmod: '2026-12-06' }]
+// The content pages carry their `lastmod` in the registry.
+const HOME = { suffix: '', lastmod: '2026-12-06' }
+
+/** The sitemap's pages for a build environment (the flag decides on the content pages). */
+export function sitemapPages(env = process.env) {
+    return [HOME, ...enabledContentPages(env).map((page) => ({ suffix: `/${page.slug}`, lastmod: page.lastmod }))]
+}
+
+export const pages = sitemapPages()
 
 function localeUrl(locale, suffix) {
     return `${baseUrl}/${locale}${suffix}`
