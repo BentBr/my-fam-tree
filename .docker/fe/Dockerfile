@@ -36,6 +36,11 @@ COPY assets/ /assets/
 # Dockerfile reproduces both prod and the staging variant.
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+# Public content pages (features, guides, …): built, linked and listed in
+# the sitemap unless this is `false`. A build-time switch like the API
+# origin above, because the pages are prerendered into static HTML.
+ARG VITE_CONTENT_PAGES=true
+ENV VITE_CONTENT_PAGES=$VITE_CONTENT_PAGES
 RUN pnpm openapi-codegen
 RUN pnpm build
 
