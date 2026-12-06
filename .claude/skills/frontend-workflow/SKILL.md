@@ -124,6 +124,34 @@ new validation `code` needs an entry in both locale files (see i18n above). Serv
 violations are not bound per-input today; for per-field display, read `err.body.fields`
 off the caught `ApiClientError`.
 
+## Public pages, SEO and first paint
+
+The public pages (`/en`, `/de`, imprint, data policy) are prerendered by vite-ssg; every
+other route is served the SPA shell (`fe/index.html`).
+
+- **Head tags come from `usePageMeta` via the `ROUTE_META` map in
+  `fe/src/composables/useRouteMeta.ts`.** Routes without `meta.public` are `noindex` and get
+  no canonical. `pnpm build` ends with `fe/scripts/check-prerender.js`, which fails the build
+  when a prerendered page lacks its own language, title, description, canonical, hreflang,
+  robots or JSON-LD. A new public page needs an entry in `expectedPages()` there.
+- **`vite-ssg` and `@unhead/vue` must share one unhead major.** With two, the prerender
+  silently drops the whole head. Bump them together and let the build check confirm it.
+- **Sitemap dates are content dates.** `pages` in `fe/scripts/generate-sitemap.js` holds a
+  `lastmod` per page: set it to today in the same commit when a page's text or structure
+  changes for readers (not for refactors, styling or dependency bumps).
+- **noindex pages are not disallowed in `robots.txt`.** A crawler that may not fetch a page
+  never sees its noindex.
+- **Theme before first paint.** `fe/index.html` decides light or dark (`theme-init`) and
+  switches the prerendered markup (`theme-apply`); `fe/src/design-system/themePreference.ts`
+  hands the same theme to Vuetify. Never derive first-render markup from the theme: use
+  `useResolvedTheme()` (light until mounted) for an icon, or render both variants and switch
+  them in CSS on `[data-theme]` (the screenshot in `HomeView.vue`).
+- **A new route needs an nginx entry.** `.docker/fe/nginx.conf` serves the shell only for the
+  routes in its `$spa_route` map and answers anything else with 404; arch-tests compare the
+  map with `fe/src/router/index.ts`.
+- **Fonts are self-hosted** (`@fontsource/*`, imported in `fe/src/main.ts`). No third-party
+  requests from the public site; the data policy says so.
+
 ## Strict-TS regime
 
 `tsconfig.json`: `strict` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`

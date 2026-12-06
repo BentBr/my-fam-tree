@@ -22,9 +22,15 @@
             strips these baked SEO tags from those pages so `@unhead/vue`
             (via `usePageMeta`) can inject the correct per-locale set.
 
-            URLs use the production origin (https://my-fam-tree.eu); the
-            og:image points at the STABLE, non-hashed
-            `/brand/og-1200x630.png` emitted by `generate-images.js`.
+            The shell is only ever served for app routes (sign-in, tree,
+            admin, …), which must stay out of search indexes: hence
+            `noindex` and NO canonical / hreflang / og:url here. A
+            canonical baked into the shell would claim every app route is
+            a copy of the home page.
+
+            The og:image points at the STABLE, non-hashed
+            `/brand/og-1200x630.png` emitted by `generate-images.js`
+            (production origin, https://my-fam-tree.eu).
 
             NOTE: every comment in this file is stripped from the
             production build (see the `strip-html-comments` plugin in
@@ -34,10 +40,7 @@
             name="description"
             content="Map your family, share what matters, and never miss a birthday — a privacy-first family tree."
         />
-        <link rel="canonical" href="https://my-fam-tree.eu/en" />
-        <link rel="alternate" hreflang="en" href="https://my-fam-tree.eu/en" />
-        <link rel="alternate" hreflang="de" href="https://my-fam-tree.eu/de" />
-        <link rel="alternate" hreflang="x-default" href="https://my-fam-tree.eu/en" />
+        <meta name="robots" content="noindex, nofollow" />
 
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="My Family Tree" />
@@ -47,8 +50,7 @@
             content="Map your family, share what matters, and never miss a birthday — a privacy-first family tree."
         />
         <meta property="og:image" content="https://my-fam-tree.eu/brand/og-1200x630.png" />
-        <meta property="og:url" content="https://my-fam-tree.eu/en" />
-        <meta property="og:locale" content="en_US" />
+        <meta property="og:locale" content="en_GB" />
         <meta property="og:locale:alternate" content="de_DE" />
 
         <meta name="twitter:card" content="summary_large_image" />
@@ -73,27 +75,74 @@
         <!--
             `theme-color` paints the mobile browser chrome to match the
             app's accent. Two entries so iOS / Android render the
-            correct value per the user's OS-level light/dark choice.
+            correct value per the user's OS-level light/dark choice;
+            `theme-init` below overrides both for a stored choice.
         -->
         <meta name="theme-color" content="#F26A1F" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#1A0E05" media="(prefers-color-scheme: dark)" />
 
         <!--
-            Fonts — Roboto (UI + display) and Roboto Mono (numbers /
-            placeholder labels). `preconnect` lets the browser open
-            the TLS handshake before the CSS is parsed. The font CSS
-            itself is `display=swap` so the page paints with the
-            system fallback first and reflows when Roboto arrives.
+            Theme before first paint. The public pages are prerendered in
+            the light theme; without this a dark-mode visitor sees a light
+            flash until the app has loaded. The theme is decided here: the
+            stored choice, else the system setting (same rule as
+            `stores/ui.ts` + `useThemeMode`). `tokens.css` keys every
+            colour off `data-theme`, and
+            `src/design-system/themePreference.ts` reads it so Vuetify
+            starts with the same theme. Key, colours and theme names are
+            checked against that module by a test. Fonts are self-hosted
+            (imported in `main.ts`), so nothing here calls a third party.
         -->
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500&display=swap"
-        />
+        <script id="theme-init">
+            ;(function () {
+                var stored = null
+                try {
+                    stored = localStorage.getItem('my-fam-tree:theme')
+                } catch (e) {
+                    // No storage access: fall through to the system setting.
+                }
+                var theme = 'light'
+                if (stored === 'dark' || stored === 'light') {
+                    theme = stored
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    theme = 'dark'
+                }
+                document.documentElement.setAttribute('data-theme', theme)
+                var color = theme === 'dark' ? '#1A0E05' : '#F26A1F'
+                var metas = document.querySelectorAll('meta[name="theme-color"]')
+                for (var i = 0; i < metas.length; i++) {
+                    metas[i].setAttribute('content', color)
+                }
+            })()
+        </script>
+        <style id="theme-init-style">
+            html[data-theme='dark'] {
+                background: #100d0a;
+                color-scheme: dark;
+            }
+
+            /* Hold the light markup back until theme-apply (end of body) has switched it. */
+            html[data-theme='dark']:not([data-theme-ready]) body {
+                visibility: hidden;
+            }
+        </style>
     </head>
     <body>
         <div id="app"></div>
+        <!-- Switches the prerendered light markup to the theme chosen by theme-init, then reveals the page. -->
+        <script id="theme-apply">
+            ;(function () {
+                var root = document.documentElement
+                if (root.getAttribute('data-theme') === 'dark') {
+                    var nodes = document.querySelectorAll('.v-theme--slothlikeLight')
+                    for (var i = 0; i < nodes.length; i++) {
+                        nodes[i].classList.remove('v-theme--slothlikeLight')
+                        nodes[i].classList.add('v-theme--slothlikeDark')
+                    }
+                }
+                root.setAttribute('data-theme-ready', '')
+            })()
+        </script>
         <script type="module" src="/src/main.ts"></script>
     </body>
 </html>

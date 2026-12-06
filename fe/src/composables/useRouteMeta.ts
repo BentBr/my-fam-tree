@@ -27,12 +27,13 @@ const ROUTE_META: Record<string, PageMetaDescriptor> = {
         titleKey: 'public.home.hero.title',
         descriptionKey: 'public.home.hero.lede',
         hreflang: true,
+        structuredData: 'webApplication',
     },
     // ---- Public, legal (noindex: minimal title + robots only) ----
     imprint: { titleKey: 'public.imprint.title', noindex: true },
     'data-policy': { titleKey: 'public.dataPolicy.title', noindex: true },
 
-    // ---- Auth flow (not crawled, still get a translated title + OG) ----
+    // ---- Auth flow (noindex via `appRoute`, still a translated title + OG) ----
     'sign-in': { titleKey: 'meta.signIn.title', descriptionKey: 'meta.signIn.description' },
     consume: { titleKey: 'meta.consume.title', descriptionKey: 'meta.consume.description' },
     'invite-accept': { titleKey: 'meta.inviteAccept.title', descriptionKey: 'meta.inviteAccept.description' },
@@ -74,10 +75,16 @@ export function useRouteMeta(): void {
     const descriptor = computed<PageMetaDescriptor>(() => {
         const name = typeof route.name === 'string' ? route.name : ''
         const base = ROUTE_META[name] ?? DEFAULT_META
+        // Everything outside the public site — the auth flow, the
+        // authenticated app, and any route without an entry — is an empty
+        // shell to a crawler: mark it so `usePageMeta` emits `noindex` and
+        // no canonical. Decided by the route's `meta.public`, so a new app
+        // route is covered without touching this file.
+        if (route.meta.public !== true) return { ...base, appRoute: true }
         // hreflang pages (the locale-prefixed public home) let `usePageMeta`
         // derive their canonical + alternates from the live `/en`|`/de`
-        // path — don't pin one. Every other page self-canonicalises to its
-        // own route path unless it already pins one explicitly.
+        // path — don't pin one. Every other public page self-canonicalises
+        // to its own route path unless it already pins one explicitly.
         if (base.hreflang === true || base.canonicalPath !== undefined) return base
         return { ...base, canonicalPath: route.path }
     })

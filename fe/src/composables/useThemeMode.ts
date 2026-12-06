@@ -14,20 +14,23 @@
  *
  * The composable is *idempotent*: calling `apply()` multiple times with
  * the same effective theme is a no-op. Mount it once at the app root
- * (`App.vue`); other components should read `ui.theme` directly rather
+ * (`App.vue`); other components should use `useResolvedTheme()` rather
  * than re-invoking this.
+ *
+ * First paint is NOT this composable's job: `index.html` sets
+ * `data-theme` and switches the prerendered markup before the app loads
+ * (see `design-system/themePreference.ts`), and `main.ts` starts Vuetify
+ * with that theme. By the time `apply()` first runs it finds everything
+ * in place.
  */
 
-import { onBeforeUnmount, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect, type ComputedRef } from 'vue'
 import { useTheme } from 'vuetify'
 
+import { applyThemeToDocument, VUETIFY_THEME_NAMES, type ResolvedTheme } from '@/design-system/themePreference'
 import { useUiStore, type ThemeMode } from '@/stores/ui'
 
-type ResolvedTheme = 'light' | 'dark'
-
 const MEDIA_QUERY = '(prefers-color-scheme: dark)'
-const VUETIFY_LIGHT = 'slothlikeLight'
-const VUETIFY_DARK = 'slothlikeDark'
 
 function resolveSystem(): ResolvedTheme {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -53,11 +56,8 @@ export function useThemeMode(): void {
 
     function apply(): void {
         const resolved = resolveMode(ui.theme)
-        const html = document.documentElement
-        if (html.getAttribute('data-theme') !== resolved) {
-            html.setAttribute('data-theme', resolved)
-        }
-        const wantedVuetify = resolved === 'dark' ? VUETIFY_DARK : VUETIFY_LIGHT
+        applyThemeToDocument(resolved)
+        const wantedVuetify = VUETIFY_THEME_NAMES[resolved]
         // `theme.change(name)` is Vuetify's supported setter; assigning to
         // `theme.global.name.value` directly is deprecated (and logs a warn).
         if (vuetifyTheme.global.name.value !== wantedVuetify) {
@@ -83,7 +83,22 @@ export function useThemeMode(): void {
     })
 }
 
-/** Exported so the toggle atom can render a sun-or-moon icon. */
-export function currentResolvedTheme(mode: ThemeMode): ResolvedTheme {
-    return resolveMode(mode)
+/**
+ * The theme currently shown, for markup that differs per theme (the
+ * sun-or-moon toggle icon).
+ *
+ * Reports `'light'` until the component is mounted: the public pages are
+ * prerendered light, and hydration must produce that same markup or Vue
+ * keeps the stale server attributes. The real value follows right after
+ * mount. Never derive first-render markup from the theme directly; for
+ * anything larger than an icon, render both variants and switch them in
+ * CSS on `[data-theme]` (see the screenshot in `HomeView.vue`).
+ */
+export function useResolvedTheme(): ComputedRef<ResolvedTheme> {
+    const ui = useUiStore()
+    const mounted = ref(false)
+    onMounted(() => {
+        mounted.value = true
+    })
+    return computed(() => (mounted.value ? resolveMode(ui.theme) : 'light'))
 }

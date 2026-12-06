@@ -21,11 +21,22 @@ import { createPinia } from 'pinia'
 import { ViteSSG } from 'vite-ssg'
 import { createVuetify, type IconOptions } from 'vuetify'
 import 'vuetify/styles'
+// Self-hosted Roboto + Roboto Mono (the weights `tokens.css` and the
+// components use). Bundled into `/assets/` by Vite, so no request ever
+// leaves our origin for a font; the per-subset `unicode-range` rules mean
+// a visitor only downloads the subsets their page actually needs.
+import '@fontsource/roboto/400.css'
+import '@fontsource/roboto/500.css'
+import '@fontsource/roboto/700.css'
+import '@fontsource/roboto/900.css'
+import '@fontsource/roboto-mono/400.css'
+import '@fontsource/roboto-mono/500.css'
 
 import { queryClient } from './api/queryClient'
 import App from './App.vue'
 import SmartIcon from './components/common/SmartIcon.vue'
 import { vuetifyDefaults, vuetifyTheme } from './design-system'
+import { initialTheme, VUETIFY_THEME_NAMES } from './design-system/themePreference'
 // Tokens.css first so the `:root` palette is applied before Vuetify's
 // own styles paint — prevents a flash of the un-themed blue defaults.
 import './design-system/tokens.css'
@@ -70,7 +81,14 @@ export const createApp = ViteSSG(
             // `ssr: true` makes Vuetify emit markup without reaching for
             // `window` during the prerender; on the client it hydrates.
             ssr: true,
-            theme: vuetifyTheme,
+            // The prerender is always light. The browser starts with the
+            // theme `index.html` already applied to the document (stored
+            // choice, else the system setting), so hydration matches the
+            // DOM and nothing flashes.
+            theme: {
+                ...vuetifyTheme,
+                defaultTheme: import.meta.env.SSR ? VUETIFY_THEME_NAMES.light : VUETIFY_THEME_NAMES[initialTheme()],
+            },
             defaults: vuetifyDefaults,
             icons: {
                 defaultSet: 'smart',

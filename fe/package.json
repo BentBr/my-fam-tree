@@ -7,7 +7,8 @@
         "dev": "vite --port 5173",
         "generate:images": "node scripts/generate-images.js",
         "generate:sitemap": "node scripts/generate-sitemap.js",
-        "build": "pnpm run generate:images && vue-tsc --noEmit && vite-ssg build && pnpm run generate:sitemap",
+        "build": "pnpm run generate:images && vue-tsc --noEmit && vite-ssg build && pnpm run generate:sitemap && pnpm run check:prerender",
+        "check:prerender": "node scripts/check-prerender.js",
         "preview": "vite preview",
         "lint": "eslint .",
         "format": "prettier --write .",
@@ -20,9 +21,11 @@
         "coverage": "vitest run --coverage"
     },
     "dependencies": {
+        "@fontsource/roboto": "^5.3.1",
+        "@fontsource/roboto-mono": "^5.3.1",
         "@lucide/vue": "^1.84.0",
         "@tanstack/vue-query": "^5.108.4",
-        "@unhead/vue": "^3.5.4",
+        "@unhead/vue": "^3.5.5",
         "d3-ease": "^3.0.2",
         "d3-selection": "^3.0.1",
         "d3-transition": "^3.0.2",
@@ -64,7 +67,7 @@
         "typescript": "^6.0.3",
         "vite": "^8.4.0",
         "vite-plugin-vuetify": "^2.1.3",
-        "vite-ssg": "^28.3.0",
+        "vite-ssg": "^29.0.0",
         "vitest": "^5.1.2",
         "vue-tsc": "^3.3.14"
     },

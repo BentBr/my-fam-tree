@@ -3,9 +3,11 @@ import type { MaybeRefOrGetter } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useHead } from '@unhead/vue'
+import type { ResolvableScript } from '@unhead/vue'
 
 import { useLocaleStore } from '@/stores/locale'
 import type { SupportedLocale } from '@/stores/locale'
+import { serializeJsonLd, webApplicationJsonLd } from '@/utils/structuredData'
 
 /**
  * Per-page head metadata — the single source of truth for `<title>`,
@@ -21,17 +23,20 @@ import type { SupportedLocale } from '@/stores/locale'
  * register exactly ONE `useHead`, driven by computed arrays, so this is
  * safe to mount once at the app root.
  *
- * Two flavours, chosen by `noindex`:
+ * Three flavours:
  *
- *   - **Indexable page** (the public home, every authenticated view):
- *     full title + description + the complete OG/Twitter set + canonical
- *     (+ hreflang when requested). Authenticated views are not crawled,
- *     but the spec asks for "SEO metas for ALL pages", so they still get
- *     a translated title + description + og block (cheap, consistent, and
- *     means a shared link to e.g. `/account` still previews sensibly).
+ *   - **Indexable page** (the public home): full title + description +
+ *     the complete OG/Twitter set + canonical (+ hreflang and structured
+ *     data when requested), `robots: index, follow`.
  *
- *   - **noindex page** (`/imprint`, `/data-policy`): per the plan, ONLY
- *     a minimal title + `<meta name="robots" content="noindex,nofollow">`.
+ *   - **App route** (`appRoute`: sign-in, tree, admin, …): a translated
+ *     title + description + OG block, so the tab and a shared link read
+ *     sensibly, but `robots: noindex, nofollow` and NO canonical, hreflang
+ *     or `og:url`. These pages are an empty shell to a crawler and must
+ *     not be indexed; a canonical would contradict the noindex.
+ *
+ *   - **noindex page** (`noindex`: `/imprint`, `/data-policy`): ONLY a
+ *     minimal title + `<meta name="robots" content="noindex, nofollow">`.
  *     No description, no OG, no canonical, no hreflang — these are legal
  *     pages we deliberately keep out of every index and preview.
  */
@@ -45,6 +50,18 @@ export interface PageMetaDescriptor {
      * `robots: noindex,nofollow` and skip description/OG/canonical/hreflang.
      */
     noindex?: boolean
+    /**
+     * Client-rendered app or auth route. Keeps title, description and the
+     * OG block but is `noindex, nofollow` and carries no canonical,
+     * hreflang or `og:url`. Set by the route-meta dispatcher for every
+     * route that is not part of the public site.
+     */
+    appRoute?: boolean
+    /**
+     * schema.org block to emit as JSON-LD. Only for indexable pages;
+     * ignored on `noindex` / `appRoute` pages.
+     */
+    structuredData?: 'webApplication'
     /**
      * Absolute path used for `og:url` + `<link rel="canonical">` +
      * hreflang. Defaults to `/` when omitted; the route-meta dispatcher
@@ -76,8 +93,14 @@ const PUBLIC_BASE_URL: string =
 
 const OG_IMAGE_URL = `${PUBLIC_BASE_URL}${OG_IMAGE_PATH}`
 
+// Same value as `index.html`. It has to be repeated here: unhead ships a
+// default viewport tag (without `viewport-fit`) that replaces the
+// template's one in every prerendered page unless the app declares its own.
+// `viewport-fit=cover` is what lets the layout reach under the iOS notch.
+const VIEWPORT: MetaTag = { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }
+
 function ogLocaleFor(locale: SupportedLocale): string {
-    return locale === 'de' ? 'de_DE' : 'en_US'
+    return locale === 'de' ? 'de_DE' : 'en_GB'
 }
 
 /** Absolute URL for an app path (`canonicalPath` override case). */
@@ -137,35 +160,40 @@ export function usePageMeta(descriptor: MaybeRefOrGetter<PageMetaDescriptor>): v
             : localizedUrl(locale.locale, localeSuffix.value),
     )
 
+    const description = computed(() =>
+        d.value.descriptionKey !== undefined ? t(d.value.descriptionKey) : t('meta.default.description'),
+    )
+
     const metaTags = computed<MetaTag[]>(() => {
         if (d.value.noindex === true) {
-            return [{ name: 'robots', content: 'noindex, nofollow' }]
+            return [VIEWPORT, { name: 'robots', content: 'noindex, nofollow' }]
         }
-        const description =
-            d.value.descriptionKey !== undefined ? t(d.value.descriptionKey) : t('meta.default.description')
         const ogLocale = ogLocaleFor(locale.locale)
         const altLocale = ogLocaleFor(locale.locale === 'de' ? 'en' : 'de')
         const title = pageTitle.value
+        const appRoute = d.value.appRoute === true
         return [
-            { name: 'description', content: description },
-            { name: 'robots', content: 'index, follow' },
+            VIEWPORT,
+            { name: 'description', content: description.value },
+            { name: 'robots', content: appRoute ? 'noindex, nofollow' : 'index, follow' },
             { property: 'og:type', content: 'website' },
             { property: 'og:site_name', content: t('meta.siteName') },
             { property: 'og:title', content: title },
-            { property: 'og:description', content: description },
+            { property: 'og:description', content: description.value },
             { property: 'og:image', content: OG_IMAGE_URL },
-            { property: 'og:url', content: canonical.value },
+            // `og:url` names the canonical address; app routes have none.
+            ...(appRoute ? [] : [{ property: 'og:url', content: canonical.value }]),
             { property: 'og:locale', content: ogLocale },
             { property: 'og:locale:alternate', content: altLocale },
             { name: 'twitter:card', content: 'summary_large_image' },
             { name: 'twitter:title', content: title },
-            { name: 'twitter:description', content: description },
+            { name: 'twitter:description', content: description.value },
             { name: 'twitter:image', content: OG_IMAGE_URL },
         ]
     })
 
     const linkTags = computed<LinkTag[]>(() => {
-        if (d.value.noindex === true) return []
+        if (d.value.noindex === true || d.value.appRoute === true) return []
         const links: LinkTag[] = [{ rel: 'canonical', href: canonical.value }]
         if (d.value.hreflang === true) {
             // hreflang points at the locale-PREFIXED variants (`/en…`,
@@ -181,6 +209,20 @@ export function usePageMeta(descriptor: MaybeRefOrGetter<PageMetaDescriptor>): v
         return links
     })
 
+    // Structured data, only where the page is meant to be indexed.
+    const scriptTags = computed<ResolvableScript[]>(() => {
+        if (d.value.noindex === true || d.value.appRoute === true) return []
+        if (d.value.structuredData !== 'webApplication') return []
+        const node = webApplicationJsonLd({
+            name: t('meta.siteName'),
+            description: description.value,
+            url: canonical.value,
+            locale: locale.locale,
+            image: OG_IMAGE_URL,
+        })
+        return [{ type: 'application/ld+json', key: 'ld-web-application', textContent: serializeJsonLd(node) }]
+    })
+
     // One reactive getter for the WHOLE head input (officially supported by
     // unhead v2) — per-key `ResolvableArray` typings reject both bare getters
     // and ComputedRefs of our tag shapes, while the whole-object form infers
@@ -190,5 +232,6 @@ export function usePageMeta(descriptor: MaybeRefOrGetter<PageMetaDescriptor>): v
         htmlAttrs: { lang: locale.locale },
         meta: metaTags.value,
         link: linkTags.value,
+        script: scriptTags.value,
     }))
 }

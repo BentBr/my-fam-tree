@@ -7,6 +7,7 @@
 
 pub mod deps;
 pub mod docs;
+pub mod fe_routes;
 pub mod refs;
 pub mod repo;
 pub mod rules;

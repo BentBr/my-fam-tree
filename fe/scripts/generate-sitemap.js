@@ -11,10 +11,12 @@
 // locale-prefixed and must never hit the SPA's locale normalizer.
 //
 // Only the marketing pages are indexable: the home page (`/`) gets a
-// sitemap entry per locale + hreflang alternates; the imprint and
-// data-policy URLs are deliberately omitted from the sitemap AND
-// disallowed in robots.txt (defence in depth alongside their
-// `<meta name="robots" content="noindex,nofollow">` tags).
+// sitemap entry per locale + hreflang alternates. The imprint and
+// data-policy URLs are omitted from the sitemap and carry
+// `<meta name="robots" content="noindex, nofollow">` (plus the
+// `X-Robots-Tag` header from nginx). They are NOT disallowed in
+// robots.txt: a crawler that may not fetch a page never sees its noindex
+// and can still index the bare URL.
 
 import { promises as fs } from 'fs'
 import path from 'path'
@@ -29,29 +31,26 @@ const baseUrl = process.env.VITE_BASE_URL || 'https://my-fam-tree.eu'
 // query hints, so crawlers index exactly what's served as static HTML.
 const locales = ['en', 'de']
 
-// Locale-agnostic suffixes of the indexable pages (home only). `''` = the
-// locale root (`/en`, `/de`).
-const indexableSuffixes = ['']
-
-// Locale-agnostic suffixes that are explicitly NOT indexable — blocked at
-// the robots.txt layer for EVERY locale prefix.
-const disallowedSuffixes = ['/imprint', '/data-policy']
+// The indexable pages, by locale-agnostic suffix (`''` = the locale root,
+// `/en` and `/de`). `lastmod` is the day the page's content last changed
+// for readers: set it to today in the same commit that changes the page's
+// text or structure (not for refactors, styling or dependency bumps).
+// A build date here would tell crawlers every page changed on every deploy.
+export const pages = [{ suffix: '', lastmod: '2026-12-06' }]
 
 function localeUrl(locale, suffix) {
     return `${baseUrl}/${locale}${suffix}`
 }
 
-function buildSitemap(localePaths, today) {
+function buildSitemap(localePaths) {
     const entries = localePaths
-        .map(({ url, alternates }) => {
+        .map(({ url, lastmod, alternates }) => {
             const altLinks = alternates
                 .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`)
                 .join('\n')
             return `  <url>
     <loc>${url}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>${lastmod}</lastmod>
 ${altLinks}
   </url>`
         })
@@ -64,12 +63,12 @@ ${entries}
 `
 }
 
-function buildIndex(localeSitemaps, today) {
+function buildIndex(localeSitemaps, lastmod) {
     // Reference the gzipped per-locale sitemaps. nginx serves `*.xml.gz`
     // with `Content-Encoding: gzip` + `Content-Type: application/xml`, so
     // crawlers fetch a compressed-on-the-wire, correctly-decoded document.
     const entries = localeSitemaps
-        .map((s) => `  <sitemap><loc>${baseUrl}/${s}.gz</loc><lastmod>${today}</lastmod></sitemap>`)
+        .map((s) => `  <sitemap><loc>${baseUrl}/${s}.gz</loc><lastmod>${lastmod}</lastmod></sitemap>`)
         .join('\n')
     return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -79,14 +78,8 @@ ${entries}
 }
 
 function buildRobots() {
-    // Disallow every locale prefix of each non-indexable suffix
-    // (`/en/imprint`, `/de/imprint`, …).
-    const disallowLines = disallowedSuffixes
-        .flatMap((suffix) => locales.map((l) => `Disallow: /${l}${suffix}`))
-        .join('\n')
     return `User-agent: *
 Allow: /
-${disallowLines}
 
 Sitemap: ${baseUrl}/sitemap.xml.gz
 `
@@ -94,24 +87,34 @@ Sitemap: ${baseUrl}/sitemap.xml.gz
 
 /**
  * Build every sitemap/robots artifact in memory, keyed by filename.
- * Pure (no filesystem) so both the build writer and the dev server can
- * use it. `today` is injected for deterministic output.
+ * Pure (no filesystem, no clock) so both the build writer and the dev
+ * server can use it. `sitePages` defaults to the real page list.
  */
-export function buildSitemapArtifacts(today = new Date().toISOString().slice(0, 10)) {
+export function buildSitemapArtifacts(sitePages = pages) {
+    for (const { suffix, lastmod } of sitePages) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod) || Number.isNaN(Date.parse(lastmod))) {
+            throw new Error(`sitemap page "${suffix}" has an invalid lastmod "${lastmod}" (expected YYYY-MM-DD)`)
+        }
+    }
+    // A sitemap file changed when its newest page did.
+    const newest = sitePages
+        .map((p) => p.lastmod)
+        .sort()
+        .at(-1)
     const artifacts = {}
     const localeSitemaps = []
     for (const locale of locales) {
-        const localePaths = indexableSuffixes.map((suffix) => {
+        const localePaths = sitePages.map(({ suffix, lastmod }) => {
             const url = localeUrl(locale, suffix)
             const alternates = locales.map((l) => ({ hreflang: l, href: localeUrl(l, suffix) }))
             alternates.push({ hreflang: 'x-default', href: localeUrl('en', suffix) }) // x-default → English
-            return { url, alternates }
+            return { url, lastmod, alternates }
         })
         const filename = `sitemap_${locale}.xml`
-        artifacts[filename] = buildSitemap(localePaths, today)
+        artifacts[filename] = buildSitemap(localePaths)
         localeSitemaps.push(filename)
     }
-    artifacts['sitemap.xml'] = buildIndex(localeSitemaps, today)
+    artifacts['sitemap.xml'] = buildIndex(localeSitemaps, newest)
     artifacts['robots.txt'] = buildRobots()
     return artifacts
 }
