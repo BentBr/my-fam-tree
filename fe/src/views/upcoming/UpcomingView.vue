@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { type UpcomingFilter, useUpcoming } from '@/api/hooks/upcoming'
+import { formatOrdinal } from '@/utils/ordinal'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -56,10 +57,25 @@ interface UpcomingRow {
     partnership_id?: string | null
     partner_a_id?: string | null
     partner_b_id?: string | null
+    /** The person, or `A & B` for a partnership; empty when the API knows no name. */
+    name?: string
+    /** The same line, rendered in English by the API. */
     label: string
 }
 
 const rows = computed<UpcomingRow[]>(() => (query.data.value as UpcomingRow[] | undefined) ?? [])
+
+const LABELLED_KINDS = ['birthday', 'wedding_anniversary', 'death_anniversary']
+
+// "Anna — 40th birthday" / "Anna — 40. Geburtstag": built here, in the
+// user's language, from the event's kind, name and year count. The API's
+// English `label` is only the fallback for a kind this build does not know
+// and for a response without `name`.
+function rowLabel(row: UpcomingRow): string {
+    if (row.name === undefined || !LABELLED_KINDS.includes(row.kind)) return row.label
+    const name = row.name !== '' ? row.name : t('upcoming.label.partnership')
+    return t(`upcoming.label.${row.kind}`, { name, ordinal: formatOrdinal(row.years, locale.value) })
+}
 
 function formatDate(iso: string): string {
     const d = new Date(`${iso}T00:00:00`)
@@ -161,7 +177,7 @@ function onRowClick(row: UpcomingRow): void {
                 :prepend-icon="iconFor[row.kind] ?? 'calendar-clock'"
                 @click="onRowClick(row)"
             >
-                <v-list-item-title>{{ row.label }}</v-list-item-title>
+                <v-list-item-title>{{ rowLabel(row) }}</v-list-item-title>
                 <v-list-item-subtitle>
                     {{ formatDate(row.next_date) }} · {{ relative(row.next_date) }}
                 </v-list-item-subtitle>

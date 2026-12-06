@@ -107,6 +107,86 @@ describe('UpcomingView', () => {
         expect(w.text()).toContain('Alice — 30th birthday')
     })
 
+    const localisedRows = () => ({
+        data: ref([
+            {
+                kind: 'birthday',
+                next_date: '2027-01-14',
+                years: 42,
+                name: 'Lars Krause',
+                label: 'Lars Krause — 42nd birthday',
+            },
+            {
+                kind: 'death_anniversary',
+                next_date: '2027-03-13',
+                years: 7,
+                name: 'Hannelore Müller',
+                label: 'Hannelore Müller — 7th memorial',
+            },
+            {
+                kind: 'wedding_anniversary',
+                next_date: '2027-04-02',
+                years: 3,
+                name: 'Anna & Klaus',
+                label: 'Anna & Klaus — 3rd anniversary',
+            },
+            {
+                kind: 'wedding_anniversary',
+                next_date: '2027-05-02',
+                years: 21,
+                name: '',
+                label: 'Partnership — 21st anniversary',
+            },
+        ]),
+        isLoading: ref(false),
+        error: ref<Error | null>(null),
+    })
+    const titles = (w: ReturnType<typeof mountView>) => w.findAll('.title').map((el) => el.text())
+
+    it("writes the row labels in German for a German user, not the API's English line", () => {
+        i18n.global.locale.value = 'de'
+        try {
+            expect(titles(mountView(localisedRows()))).toEqual([
+                'Lars Krause — 42. Geburtstag',
+                'Hannelore Müller — 7. Gedenktag',
+                'Anna & Klaus — 3. Jahrestag',
+                'Partnerschaft — 21. Jahrestag',
+            ])
+        } finally {
+            i18n.global.locale.value = 'en'
+        }
+    })
+
+    it('writes the row labels with English ordinals for an English user', () => {
+        expect(titles(mountView(localisedRows()))).toEqual([
+            'Lars Krause — 42nd birthday',
+            'Hannelore Müller — 7th memorial',
+            'Anna & Klaus — 3rd anniversary',
+            'Partnership — 21st anniversary',
+        ])
+    })
+
+    it('keeps the API label for a kind it has no translation for', () => {
+        i18n.global.locale.value = 'de'
+        try {
+            const w = mountView({
+                data: ref([
+                    { kind: 'name_day', next_date: '2027-01-14', years: 1, name: 'Anna', label: 'Anna — name day' },
+                ]),
+                isLoading: ref(false),
+                error: ref<Error | null>(null),
+            })
+            expect(titles(w)).toEqual(['Anna — name day'])
+        } finally {
+            i18n.global.locale.value = 'en'
+        }
+    })
+
+    it('labels the anniversary filter in English on the English page', () => {
+        const w = mountView({ data: ref([]), isLoading: ref(false), error: ref<Error | null>(null) })
+        expect(w.get('[data-testid="upcoming-filter-anniversary"]').text()).toBe('Anniversary')
+    })
+
     it('renders the empty state when the query returns no rows', () => {
         const w = mountView({
             data: ref([]),
