@@ -27,9 +27,12 @@ describe('webApplicationJsonLd', () => {
         expect(PUBLISHER_ID).toBe('https://slothlike.eu/#organization')
     })
 
-    it('claims no price, rating or review', () => {
+    it('offers the application free of charge', () => {
+        expect(webApplicationJsonLd(input)['offers']).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'EUR' })
+    })
+
+    it('claims no rating or review', () => {
         const node = webApplicationJsonLd(input)
-        expect(node).not.toHaveProperty('offers')
         expect(node).not.toHaveProperty('aggregateRating')
         expect(node).not.toHaveProperty('review')
     })

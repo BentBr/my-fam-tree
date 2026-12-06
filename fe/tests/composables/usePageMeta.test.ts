@@ -175,8 +175,8 @@ describe('usePageMeta via useRouteMeta', () => {
             // The description is the page's own, translated one.
             const description = /<meta name="description" content="([^"]*)"/.exec(payload.headTags)?.[1]
             expect(node['description']).toBe(description?.replace(/&amp;/g, '&'))
-            // No price is claimed while that decision is open.
-            expect(node['offers']).toBeUndefined()
+            // Free of charge: the offer states a price of 0.
+            expect(node['offers']).toMatchObject({ '@type': 'Offer', price: '0', priceCurrency: 'EUR' })
         }
     })
 

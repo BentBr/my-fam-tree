@@ -23,7 +23,12 @@ function page(route: string): PrerenderedPage {
 
 function homeHtml(locale: 'en' | 'de', overrides: { head?: string; lang?: string; title?: string } = {}): string {
     const url = `${BASE}/${locale}`
-    const jsonLd = JSON.stringify({ '@type': 'WebApplication', url, inLanguage: locale })
+    const jsonLd = JSON.stringify({
+        '@type': 'WebApplication',
+        url,
+        inLanguage: locale,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    })
     const head =
         overrides.head ??
         `${VIEWPORT}${THEME_INIT}<meta name="description" content="Map your family">
@@ -101,6 +106,11 @@ describe('check-prerender: home pages', () => {
     it('reports a page whose content was not prerendered', () => {
         const html = homeHtml('en').replace('<div id="app"><main>content</main></div>', '<div id="app"></div>')
         expect(checkPage(html, page('/en'), BASE)).toEqual(['<div id="app"> is empty'])
+    })
+
+    it('reports structured data without an offer', () => {
+        const html = homeHtml('en').replace(/,"offers":\{[^}]*\}/, '')
+        expect(checkPage(html, page('/en'), BASE)).toEqual(['JSON-LD offer is missing'])
     })
 
     it('reports remote Google fonts', () => {

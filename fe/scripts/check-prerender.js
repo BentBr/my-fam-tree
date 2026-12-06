@@ -146,6 +146,8 @@ function checkHome(head, page, baseUrl, problems) {
     } else {
         if (app.url !== url) problems.push(`JSON-LD url is "${String(app.url)}", expected "${url}"`)
         if (app.inLanguage !== page.locale) problems.push(`JSON-LD inLanguage is "${String(app.inLanguage)}"`)
+        if (app.offers?.['@type'] !== 'Offer' || app.offers.price === undefined)
+            problems.push('JSON-LD offer is missing')
     }
 }
 

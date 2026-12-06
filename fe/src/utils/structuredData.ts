@@ -22,12 +22,15 @@ export interface WebApplicationInput {
 
 export type JsonLdNode = Record<string, unknown>
 
+const FREE_OFFER: JsonLdNode = { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }
+
 /**
  * `WebApplication` node for the landing page.
  *
- * No `offers` yet: whether the hosted service is free of charge is an open
- * product decision, and a price must not be claimed before it is. No
- * ratings or reviews either; there are none to cite.
+ * The service is free of charge (decided 2026-12-06, "for now"): the offer
+ * states a price of 0. Change `FREE_OFFER` when pricing is introduced; a
+ * stale price in structured data is a claim search engines show to users.
+ * No ratings or reviews; there are none to cite.
  */
 export function webApplicationJsonLd(input: WebApplicationInput): JsonLdNode {
     return {
@@ -41,6 +44,7 @@ export function webApplicationJsonLd(input: WebApplicationInput): JsonLdNode {
         applicationCategory: 'LifestyleApplication',
         operatingSystem: 'Any',
         browserRequirements: 'Requires JavaScript',
+        offers: FREE_OFFER,
         publisher: {
             '@type': 'Organization',
             '@id': PUBLISHER_ID,
