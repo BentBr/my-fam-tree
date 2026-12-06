@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildSitemapArtifacts, pages } from '../../scripts/generate-sitemap.js'
+import { readContentPages } from '../../scripts/content-pages.js'
+import { buildSitemapArtifacts, pages, sitemapPages } from '../../scripts/generate-sitemap.js'
 
 describe('generate-sitemap', () => {
     it('gives each page the date its content last changed, not the build date', () => {
@@ -57,5 +58,24 @@ describe('generate-sitemap', () => {
         expect(pages.length).toBeGreaterThan(0)
         expect(() => buildSitemapArtifacts(pages)).not.toThrow()
         expect(pages.map((p) => p.suffix)).toContain('')
+    })
+
+    it('lists the content pages with their registry dates when they are on', () => {
+        const sitePages = sitemapPages({})
+        const registry = readContentPages()
+        expect(sitePages).toHaveLength(1 + registry.length)
+        expect(sitePages).toContainEqual({ suffix: '/guides/kinship-terms', lastmod: '2026-12-06' })
+        const de = buildSitemapArtifacts(sitePages)['sitemap_de.xml'] ?? ''
+        expect(de).toContain('<loc>https://my-fam-tree.eu/de/features/family-tree</loc>')
+        expect(de).toContain('hreflang="en" href="https://my-fam-tree.eu/en/features/family-tree"')
+        expect(de).toContain('hreflang="x-default" href="https://my-fam-tree.eu/en/features/family-tree"')
+    })
+
+    it('lists only the home page when the content pages are switched off', () => {
+        const sitePages = sitemapPages({ VITE_CONTENT_PAGES: 'false' })
+        expect(sitePages).toEqual([{ suffix: '', lastmod: '2026-12-06' }])
+        const en = buildSitemapArtifacts(sitePages)['sitemap_en.xml'] ?? ''
+        expect(en).not.toContain('/features/')
+        expect(en).not.toContain('/guides/')
     })
 })

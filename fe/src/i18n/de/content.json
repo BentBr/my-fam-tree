@@ -1,0 +1,379 @@
+{
+    "content": {
+        "breadcrumbHome": "Startseite",
+        "groups": {
+            "features": "Funktionen",
+            "guides": "Ratgeber",
+            "about": "Hintergrund"
+        },
+        "nav": {
+            "button": "Funktionen & Ratgeber",
+            "label": "Funktionen und Ratgeber"
+        },
+        "footerHeading": "Mehr erfahren",
+        "related": {
+            "heading": "Mehr über My Family Tree"
+        },
+        "cta": {
+            "title": "Starte Deinen Stammbaum",
+            "body": "My Family Tree ist kostenlos. Du meldest Dich mit Deiner E-Mail-Adresse an; ein Passwort brauchst Du nicht."
+        },
+        "familyTree": {
+            "meta": {
+                "title": "Stammbaum-Ansicht: Deine ganze Familie auf einen Blick",
+                "description": "Eltern, Kinder und Partner in einem interaktiven Stammbaum. Verschiebe und zoome, verfolge eine Abstammungslinie und sieh, wie zwei Verwandte zusammenhängen."
+            },
+            "navLabel": "Der Stammbaum",
+            "title": "Deine ganze Familie auf einer Fläche",
+            "lede": "Der Stammbaum ist das Herz von My Family Tree. Alle Menschen, die Du anlegst, erscheinen auf einer interaktiven Fläche: Eltern über ihren Kindern, Paare nebeneinander.",
+            "image": {
+                "alt": "Ein Stammbaum in My Family Tree: Eltern oben, Kinder darunter, Paare durch eine Linie verbunden.",
+                "caption": "Die Stammbaum-Ansicht im hellen oder dunklen Design, je nachdem, was Du nutzt."
+            },
+            "sections": [
+                {
+                    "heading": "Was der Stammbaum zeigt",
+                    "paragraphs": [
+                        "Jede Person ist eine Karte mit Namen, Lebensdaten und, sobald jemand eines hochgeladen hat, einem Foto. Eltern stehen über ihren Kindern, Paare sind miteinander verbunden. Pflicht ist nur der Vorname. Auch die Urgroßmutter, deren Geburtstag niemand mehr weiß, bekommt also ihren Platz.",
+                        "Das Bild entsteht aus den Beziehungen, die Du einträgst, nicht aus einer starren Vorlage. Stiefeltern, adoptierte Kinder und eine zweite Ehe erscheinen so, wie Du sie erfasst."
+                    ]
+                },
+                {
+                    "heading": "Unterwegs in einem großen Stammbaum",
+                    "paragraphs": ["Familien wachsen in alle Richtungen, die Fläche wächst mit."],
+                    "list": [
+                        "Ziehen verschiebt die Fläche; Scrollen oder zwei Finger zoomen hinein und heraus.",
+                        "„An Ansicht anpassen“ holt die ganze Familie zurück auf den Bildschirm.",
+                        "Ein Klick auf eine Person öffnet ihr Profil mit Angaben, Beziehungen, Kontaktdaten und Foto.",
+                        "Wähle geschwungene oder eckige Verbindungslinien, je nachdem, was sich für Deine Familie besser liest.",
+                        "Markiere Deine wichtigsten Menschen als Favoriten; der Stern erscheint auf ihrer Karte."
+                    ]
+                },
+                {
+                    "heading": "Eine Abstammungslinie verfolgen",
+                    "paragraphs": [
+                        "Fährst Du mit der Maus über eine Person, leuchtet ihre direkte Linie auf: Vorfahren, Nachkommen und Partner. Ist „Hervorheben“ eingeschaltet, bleibt die Linie nach einem Klick stehen, und Du kannst Dich durch einen großen Stammbaum bewegen, ohne sie zu verlieren."
+                    ]
+                },
+                {
+                    "heading": "Wie sind wir verwandt?",
+                    "paragraphs": [
+                        "Der Vergleichen-Modus beantwortet die Frage, die bei jedem Familienfest aufkommt. Wähle zwei Personen, und der Stammbaum nennt ihre Beziehung, etwa Großtante, Cousine 2. Grades oder Schwager, und hebt den Weg hervor, der sie verbindet.",
+                        "Die Bezeichnungen folgen der Sprache, die Du nutzt: deutsche Begriffe auf der deutschen Seite, englische wie second cousin once removed auf der englischen."
+                    ]
+                },
+                {
+                    "heading": "Deine Farben, Deine Sprache",
+                    "paragraphs": [
+                        "Der Stammbaum folgt dem hellen oder dunklen Design, das Du wählst, und die ganze Anwendung gibt es auf Deutsch und Englisch. Deine Wahl von Design und Sprache bleibt in Deinem Browser."
+                    ]
+                }
+            ]
+        },
+        "relationships": {
+            "meta": {
+                "title": "Verwandtschaft erfassen: Eltern, Kinder und Partnerschaften",
+                "description": "Erfasse leibliche, Adoptiv-, Stief- und andere Elternbeziehungen sowie Ehen und Partnerschaften mit Datum. Eingebaute Prüfungen halten den Stammbaum stimmig."
+            },
+            "navLabel": "Beziehungen",
+            "title": "Beziehungen, wie Familien sie leben",
+            "lede": "Familien verlaufen selten geradlinig. My Family Tree baut jede Familie aus zwei Arten von Verbindungen, Eltern und Kind sowie Partnerschaft, und Du beschreibst jede davon genau.",
+            "sections": [
+                {
+                    "heading": "Eltern und Kinder",
+                    "paragraphs": [
+                        "Eine Elternbeziehung verbindet ein Kind mit einem Elternteil. Jede hat eine Art, damit der Stammbaum die leiblichen Eltern von denen unterscheiden kann, bei denen ein Kind aufgewachsen ist:"
+                    ],
+                    "list": ["leiblich", "rechtlich", "Adoption", "Stief", "sozial"]
+                },
+                {
+                    "heading": "Mehr als zwei Eltern",
+                    "paragraphs": [
+                        "Ein Kind kann mehr Eltern haben als die zwei aus der Geburtsurkunde: zwei leibliche Eltern und einen Stiefvater etwa, oder zwei Adoptiveltern. Die einzige Grenze setzt die Biologie: Leibliche Eltern hat ein Kind höchstens zwei."
+                    ]
+                },
+                {
+                    "heading": "Partnerschaften",
+                    "paragraphs": [
+                        "Eine Partnerschaft verbindet zwei Menschen gleichrangig. Sie ist eine Ehe, eine eingetragene Lebenspartnerschaft oder eine Partnerschaft, auf Wunsch mit Beginn. Ein Mensch kann im Lauf seines Lebens mehrere Partnerschaften haben.",
+                        "Endet eine Partnerschaft, trägst Du das Datum und den Grund ein: Scheidung, Trennung oder Tod. Die Partnerschaft bleibt als Teil der Familiengeschichte im Stammbaum."
+                    ]
+                },
+                {
+                    "heading": "Prüfungen, die den Stammbaum stimmig halten",
+                    "paragraphs": ["Manche Verbindungen können nicht stimmen, und die Anwendung lehnt sie ab:"],
+                    "list": [
+                        "Niemand kann sein eigener Vorfahre werden; eine Verbindung, die einen Kreis schließen würde, wird abgelehnt.",
+                        "Ein Elternteil muss vor seinem Kind geboren sein.",
+                        "Ein leiblicher Elternteil kann nicht mehr als neun Monate vor der Geburt des Kindes gestorben sein.",
+                        "Eine Partnerschaft kann nicht vor der Geburt eines der beiden beginnen.",
+                        "Dieselbe laufende Partnerschaft lässt sich nicht doppelt eintragen."
+                    ]
+                },
+                {
+                    "heading": "Ungewöhnlich, aber möglich",
+                    "paragraphs": [
+                        "Anderes ist selten, aber nicht unmöglich. Darauf weist die Anwendung nur hin: weniger als 14 Jahre Abstand zwischen Elternteil und Kind, zwei Partner mit einem gemeinsamen Elternteil oder eine durch Tod beendete Partnerschaft, bei der niemand ein Sterbedatum hat."
+                    ]
+                },
+                {
+                    "heading": "Alles Weitere ergibt sich",
+                    "paragraphs": [
+                        "Aus diesen zwei Bausteinen leitet die Anwendung den Rest ab: Großeltern, Cousins, Schwiegerfamilie, Halb- und Stiefverwandtschaft. Schwieger- und Stiefbeziehungen laufen über eine Partnerschaft, die besteht oder durch Tod endete. Nach einer Scheidung oder Trennung werden sie nicht mehr angezeigt.",
+                        "Beziehungen legen Admins und die Inhaberin oder der Inhaber einer Familie an. Mitglieder mit der Rolle Mitglied sehen den ganzen Stammbaum und pflegen ihre eigenen Angaben."
+                    ]
+                }
+            ]
+        },
+        "birthdayReminders": {
+            "meta": {
+                "title": "Geburtstagserinnerung per E-Mail für Deine ganze Familie",
+                "description": "Erhalte vor Geburtstagen, Jahrestagen und Gedenktagen in Deiner Familie eine E-Mail. Standardmäßig aus; Du wählst die Anlässe und den Vorlauf in Tagen."
+            },
+            "navLabel": "Geburtstagserinnerungen",
+            "title": "Geburtstagserinnerungen per E-Mail",
+            "lede": "Denk an den Tag, bevor er da ist. My Family Tree schickt Dir auf Wunsch eine kurze E-Mail vor den Geburtstagen und Jahrestagen in Deiner Familie, mit so viel Vorlauf, wie Du möchtest.",
+            "sections": [
+                {
+                    "heading": "Aus, bis Du sie einschaltest",
+                    "paragraphs": [
+                        "Erinnerungs-E-Mails sind standardmäßig aus. Du schaltest sie in Deinen Kontoeinstellungen ein und jederzeit wieder aus. Dort legst Du auch fest, woran und wie früh Du erinnert werden möchtest. Die Einstellung gilt nur für Dich: Jedes Mitglied einer Familie entscheidet selbst, und Deine Erinnerungen bekommt niemand außer Dir."
+                    ]
+                },
+                {
+                    "heading": "Was Du einstellen kannst",
+                    "list": [
+                        "Geburtstage: an oder aus.",
+                        "Jahrestage: die Jahrestage laufender Partnerschaften und die Gedenktage verstorbener Verwandter, an oder aus.",
+                        "Tage im Voraus: vom Tag selbst bis 21 Tage vorher. Voreingestellt sind sieben.",
+                        "Nur meine Favoriten: Erinnerungen nur für die Menschen, die Du im Stammbaum mit einem Stern markiert hast."
+                    ]
+                },
+                {
+                    "heading": "So funktioniert die E-Mail",
+                    "paragraphs": [
+                        "Jeden Morgen prüft die Anwendung, welche Daten genau die gewählte Zahl von Tagen entfernt liegen. Gibt es welche, bekommst Du eine E-Mail mit allen zusammen, etwa Anna, 40. Geburtstag, dazu einen Link zu Deinem Stammbaum und einen zu Deinen Erinnerungseinstellungen. Steht nichts an, kommt keine E-Mail. Dein Postfach füllt sich also nicht mit leeren Nachrichten.",
+                        "Bist Du in mehreren Familien, deckt die eine E-Mail alle ab. Sie ist in der Sprache Deines Kontos geschrieben, Deutsch oder Englisch."
+                    ]
+                },
+                {
+                    "heading": "Die Seite Anstehende Termine",
+                    "paragraphs": [
+                        "Dieselben Daten findest Du in der Anwendung auf der Seite mit den anstehenden Terminen, mit Filtern für Geburtstage, Jahrestage und Favoriten. Seite und E-Mail werden auf dieselbe Weise berechnet und stimmen deshalb immer überein."
+                    ]
+                },
+                {
+                    "heading": "Was eine Erinnerung braucht",
+                    "paragraphs": [
+                        "Eine Erinnerung braucht ein Datum: den Geburtstag für einen Geburtstag, den Beginn für den Jahrestag einer Partnerschaft, das Sterbedatum für einen Gedenktag. Wer kein solches Datum hat, taucht einfach nicht auf. Je mehr Daten Deine Familie einträgt, desto nützlicher werden die Erinnerungen, und die eigenen kann jede und jeder selbst eintragen."
+                    ]
+                }
+            ]
+        },
+        "sharing": {
+            "meta": {
+                "title": "Stammbaum teilen: Einladungen, Rollen und Kontaktdaten",
+                "description": "Lade Verwandte per E-Mail ein, gib jedem eine passende Rolle und teile Kontaktdaten mit der ganzen Familie oder nur mit Admins. Ganz ohne Passwörter."
+            },
+            "navLabel": "Mit der Familie teilen",
+            "title": "Gemeinsam am Stammbaum arbeiten",
+            "lede": "Ein Stammbaum wird besser, wenn die ganze Familie mitmacht. Lade Deine Verwandten per E-Mail ein, gib jedem die passende Rolle und halte Kontaktdaten dort, wo die Familie sie findet.",
+            "sections": [
+                {
+                    "heading": "Einladungen ohne Passwort",
+                    "paragraphs": [
+                        "Admins und die Inhaberin oder der Inhaber laden jemanden ein, indem sie eine E-Mail-Adresse eingeben und eine Rolle wählen. Die Einladung kommt per E-Mail und gilt 14 Tage; offene Einladungen lassen sich jederzeit zurückziehen.",
+                        "Ein Passwort braucht niemand. Alle melden sich mit einem Link an, der an ihre E-Mail-Adresse geht. Der Link funktioniert einmal und läuft nach 15 Minuten ab."
+                    ]
+                },
+                {
+                    "heading": "Jemanden als sich selbst einladen",
+                    "paragraphs": [
+                        "Steht eine Verwandte schon im Stammbaum, lädst Du sie direkt aus ihrem Profil ein. Nimmt sie an, wird ihr Konto mit dieser Person verknüpft, und sie pflegt ihre Angaben und Kontaktdaten selbst. Admins und Inhaber:innen können sich außerdem mit „Das bin ich“ mit einer Person verknüpfen, die sie angelegt haben."
+                    ]
+                },
+                {
+                    "heading": "Drei Rollen",
+                    "list": [
+                        "Mitglied: sieht den Stammbaum und bearbeitet die eigene Person, die eigenen Kontaktdaten und die eigenen Erinnerungen.",
+                        "Admin: alles, was Mitglieder dürfen, dazu Personen und Beziehungen anlegen, ändern und entfernen, alle Kontaktdaten bearbeiten, Verwandte einladen und die Rollen anderer Mitglieder unterhalb der Inhaberrolle ändern.",
+                        "Inhaber:in: alles, was Admins dürfen, dazu die Inhaberschaft übergeben und die Familie löschen. Jede Familie hat genau eine Inhaberin oder einen Inhaber, und eine Übergabe ist erst abgeschlossen, wenn beide Seiten sie per E-Mail bestätigt haben."
+                    ]
+                },
+                {
+                    "heading": "Kontaktdaten für die Familie",
+                    "paragraphs": [
+                        "Jede Person kann mehrere Kontakteinträge haben: E-Mail-Adressen, Telefonnummern, Postanschriften, Links und freien Text, jeweils mit einer optionalen Bezeichnung wie Arbeit oder Zuhause. Jeder Eintrag ist entweder für die ganze Familie sichtbar oder nur für Admins; Mitglieder mit der Rolle Mitglied sehen Einträge nur für Admins nicht."
+                    ]
+                },
+                {
+                    "heading": "Ein Konto, mehrere Familien",
+                    "paragraphs": [
+                        "Du kannst zu mehreren Familien gehören, in jeder mit einer anderen Rolle, zum Beispiel Inhaber:in Deiner eigenen Familie und Mitglied in der Deines Partners, und in der Anwendung zwischen ihnen wechseln. Im Audit-Log jeder Familie sehen Admins, wer was geändert hat."
+                    ]
+                }
+            ]
+        },
+        "createFamilyTree": {
+            "meta": {
+                "title": "Stammbaum online erstellen: Schritt-für-Schritt-Anleitung",
+                "description": "So erstellst Du einen Stammbaum online: Wissen sammeln, erste Personen und Beziehungen anlegen, Angaben prüfen und Verwandte zum Mitmachen einladen."
+            },
+            "navLabel": "Stammbaum erstellen",
+            "title": "So erstellst Du einen Stammbaum online",
+            "lede": "Diese Anleitung führt Dich vom leeren Blatt zu einem Stammbaum, an dem Deine Verwandten mitarbeiten können. Sie nutzt My Family Tree, aber die Tipps zum Sammeln und Prüfen von Angaben gelten für jedes Werkzeug.",
+            "sections": [
+                {
+                    "heading": "Bevor Du anfängst",
+                    "paragraphs": [
+                        "Schreib auf, was Du schon weißt: vollständige Namen, Geburtsnamen, Geburtsdaten und -orte, Hochzeits- und Sterbedaten. Lücken sind normal. Pflicht ist für jede Person nur der Vorname, alles andere kannst Du später ergänzen."
+                    ]
+                },
+                {
+                    "heading": "Schritt für Schritt",
+                    "steps": [
+                        "Melde Dich an: Gib auf der Anmeldeseite Deine E-Mail-Adresse ein und öffne den Link, der ankommt. Ein Passwort musst Du Dir nicht ausdenken.",
+                        "Lege Deine Familie an und gib ihr einen Namen, zum Beispiel Euren Familiennamen. Du wirst ihre Inhaberin oder ihr Inhaber.",
+                        "Lege die erste Person an. Viele beginnen mit sich selbst; verknüpfe die Person danach mit „Das bin ich“ mit Deinem Konto.",
+                        "Füge im Profil jeder Person Eltern, Kinder und Partner hinzu und wähle jeweils die Art der Beziehung.",
+                        "Trage Daten und Orte ein und lade ein Foto hoch, wo Du eines hast.",
+                        "Lade die Verwandten ein, die die Zweige der Familie kennen, die Du nicht kennst."
+                    ]
+                },
+                {
+                    "heading": "Von Dir aus nach außen arbeiten",
+                    "paragraphs": [
+                        "Beginne mit den Generationen, die Du selbst kennst, und frag ältere Verwandte nach ihren, solange das noch geht. Erfasse Menschen mit ihrem Geburtsnamen und ihrem späteren Namen; in älteren Unterlagen findest Du meist den Geburtsnamen.",
+                        "Halte im Notizfeld fest, woher eine Angabe stammt, etwa aus einer Geburtsurkunde oder einem Gespräch mit der Oma. Widersprechen sich später zwei Quellen, weißt Du, welcher Du trauen kannst."
+                    ]
+                },
+                {
+                    "heading": "Unterwegs prüfen",
+                    "paragraphs": [
+                        "Die Anwendung lehnt Verbindungen ab, die nicht stimmen können, etwa einen Elternteil, der nach seinem Kind geboren ist, und weist auf ungewöhnliche hin, etwa einen sehr kleinen Altersabstand. Der Vergleichen-Modus ist ein schneller Test: Wähle zwei Personen und schau, ob der Stammbaum die Beziehung nennt, die Du erwartest."
+                    ]
+                },
+                {
+                    "heading": "Lebendig halten",
+                    "paragraphs": [
+                        "Ein Stammbaum wird nie fertig. Schalte die Geburtstagserinnerungen ein, damit die eingetragenen Daten Dir etwas nützen, und lass jede Verwandte und jeden Verwandten die eigenen Angaben und Kontaktdaten selbst pflegen."
+                    ]
+                }
+            ]
+        },
+        "kinshipTerms": {
+            "meta": {
+                "title": "Verwandtschaftsgrade erklärt: Großtante, Cousin 2. Grades & Co.",
+                "description": "Was ist eine Cousine 2. Grades, was eine Großtante, was ein Schwippschwager? Die deutschen Verwandtschaftsbegriffe und wie Du jeden Grad selbst bestimmst."
+            },
+            "navLabel": "Verwandtschaftsgrade erklärt",
+            "title": "Verwandtschaftsgrade erklärt",
+            "lede": "Was ist eine Cousine 2. Grades, und wer genau ist der Schwippschwager? Dieser Ratgeber erklärt die deutschen Bezeichnungen für Verwandte und zeigt, wie Du bestimmst, wie zwei Menschen verwandt sind.",
+            "sections": [
+                {
+                    "heading": "Die gerade Linie",
+                    "paragraphs": [
+                        "In gerader Linie verwandt ist, wer vom anderen abstammt: Eltern, Großeltern und Urgroßeltern über Dir, Kinder, Enkel und Urenkel unter Dir. Jede weitere Generation bekommt ein Ur dazu, die Eltern Deiner Urgroßeltern sind Deine Ururgroßeltern."
+                    ]
+                },
+                {
+                    "heading": "Tanten, Onkel, Nichten und Neffen",
+                    "paragraphs": [
+                        "Die Geschwister Deiner Eltern sind Deine Tanten und Onkel, die Kinder Deiner Geschwister Deine Nichten und Neffen. Eine Generation weiter sind die Geschwister Deiner Großeltern Deine Großtanten und Großonkel, die Enkel Deiner Geschwister Deine Großnichten und Großneffen.",
+                        "Halbgeschwister haben einen Elternteil gemeinsam. Stiefgeschwister haben keinen; sie sind über die Partnerschaft ihrer Eltern verbunden."
+                    ]
+                },
+                {
+                    "heading": "Cousins und ihr Grad",
+                    "paragraphs": [
+                        "Cousins und Cousinen haben gemeinsame Vorfahren, stammen aber nicht voneinander ab. Der Grad sagt, wie weit diese Vorfahren zurückliegen:"
+                    ],
+                    "list": [
+                        "Cousins 1. Grades haben dieselben Großeltern.",
+                        "Cousins 2. Grades, auch Großcousins genannt, haben dieselben Urgroßeltern.",
+                        "Cousins 3. Grades haben dieselben Ururgroßeltern."
+                    ]
+                },
+                {
+                    "heading": "Wenn eine Generation dazwischen liegt",
+                    "paragraphs": [
+                        "Das Kind Deines Cousins nennt man oft Neffe oder Nichte 2. Grades, umgekehrt ist der Cousin Deiner Mutter Dein Onkel 2. Grades. Eine feste deutsche Bezeichnung für jeden Generationsabstand gibt es nicht. My Family Tree folgt hier dem Englischen und schreibt zum Beispiel Cousin 1. Grades, 1-fach entfernt."
+                    ]
+                },
+                {
+                    "heading": "So bestimmst Du jede Verwandtschaft",
+                    "steps": [
+                        "Suche die nächsten Vorfahren, die beide gemeinsam haben.",
+                        "Zähle für beide die Generationen bis zu diesen Vorfahren.",
+                        "Sind beide Zahlen mindestens zwei, nimm die kleinere und ziehe eins ab: Das ist der Grad der Cousins.",
+                        "Der Unterschied zwischen beiden Zahlen ist der Generationsabstand."
+                    ]
+                },
+                {
+                    "heading": "Der Grad im Gesetz",
+                    "paragraphs": [
+                        "Das Bürgerliche Gesetzbuch zählt anders: Der Grad der Verwandtschaft ist die Zahl der Geburten, die zwei Menschen verbinden. Eltern und Kinder sind im 1. Grad verwandt, Geschwister im 2., Onkel und Nichte im 3., Cousins 1. Grades im 4. Grad. Wer nicht in gerader Linie verwandt ist, aber gemeinsame Vorfahren hat, ist in der Seitenlinie verwandt."
+                    ]
+                },
+                {
+                    "heading": "Ein Beispiel",
+                    "paragraphs": [
+                        "Bis zu Urgroßeltern, die Du mit einer Verwandten teilst, zählst Du drei Generationen, sie zählt zwei. Die kleinere Zahl ist zwei, es geht also um Cousins 1. Grades. Der Unterschied ist eins: Sie ist eine Cousine Deiner Mutter oder Deines Vaters und damit Deine Tante 2. Grades."
+                    ]
+                },
+                {
+                    "heading": "Angeheiratet: verschwägert statt blutsverwandt",
+                    "paragraphs": [
+                        "Blutsverwandt ist, wer gemeinsame Vorfahren hat. Durch eine Ehe kommt die Schwägerschaft hinzu: Die Verwandten Deines Ehepartners sind mit Dir verschwägert, etwa Schwiegereltern und Schwager. Der Schwippschwager ist kein Schwager im rechtlichen Sinn, sondern der Ehepartner eines Geschwisters Deines Ehepartners oder ein Geschwister des Ehepartners Deiner Schwester oder Deines Bruders. Der Vergleichen-Modus in My Family Tree nennt Schwieger- und Stiefbeziehungen für zwei beliebige Personen in Deinem Stammbaum."
+                    ]
+                }
+            ]
+        },
+        "privacyFirstGenealogy": {
+            "meta": {
+                "title": "Ahnenforschung mit Datenschutz: Familiendaten bleiben in der Familie",
+                "description": "Warum ein Stammbaum nicht bei Dritten liegen sollte und was My Family Tree dagegen tut: kein Tracking, geschlossene Familien und offener Quellcode."
+            },
+            "navLabel": "Ahnenforschung mit Datenschutz",
+            "title": "Ahnenforschung mit Datenschutz",
+            "lede": "Ein Stammbaum beschreibt Menschen, die nie zugestimmt haben, in einer Datenbank zu stehen: Kinder, lebende Verwandte, Verstorbene. Hier liest Du, warum das wichtig ist und was My Family Tree dafür tut.",
+            "sections": [
+                {
+                    "heading": "Warum Familiendaten heikel sind",
+                    "paragraphs": [
+                        "Ein Stammbaum enthält Namen, Geburtsnamen, Geburtsdaten und -orte, Beziehungen und oft Adressen und Telefonnummern. Zusammen beschreiben sie ganze Haushalte, beantworten gängige Sicherheitsfragen und halten Familienverhältnisse fest, die niemanden sonst etwas angehen. Die meisten Menschen in einem Stammbaum haben ihn nicht selbst eingetragen."
+                    ]
+                },
+                {
+                    "heading": "Das Problem, wenn Daten aus der Hand gehen",
+                    "paragraphs": [
+                        "Liegt ein Stammbaum bei einem Dienst, der mit Daten Geld verdient, entscheidet nicht mehr die Familie, was damit geschieht. Er kann ausgewertet, mit anderen Daten verknüpft, für Werbung genutzt oder mit dem Unternehmen verkauft werden. Die Verwandten darin fragt meist niemand."
+                    ]
+                },
+                {
+                    "heading": "Was My Family Tree tut",
+                    "list": [
+                        "Keine Analyse-Tools und kein Tracking. Die Seite lädt keine Skripte von Drittanbietern, und die Schriften kommen von unseren eigenen Servern.",
+                        "Zwei Cookies, beide nötig, damit Du angemeldet bleibst. Deine Wahl von Design und Sprache bleibt in Deinem Browser.",
+                        "Die Daten Deiner Familie liegen auf unserer Infrastruktur in der EU. Sie werden nicht an Dritte weitergegeben, nicht verkauft und nicht zum Training von irgendetwas verwendet.",
+                        "Keine Passwörter, die abhandenkommen könnten: Du meldest Dich mit einmal gültigen Links per E-Mail an.",
+                        "Eine Familie ist geschlossen. Nur ihre Mitglieder sehen sie, und Mitglied wird nur, wen Admins oder die Inhaberin oder der Inhaber einladen.",
+                        "Kontaktdaten lassen sich auf die Admins der Familie beschränken."
+                    ]
+                },
+                {
+                    "heading": "Offener Quellcode",
+                    "paragraphs": [
+                        "Der Quellcode ist öffentlich, Du kannst also nachlesen, wie der Dienst mit Deinen Daten umgeht. Du darfst ihn für Dich oder Deine Familie auf einem eigenen Server betreiben. Er steht unter der Business Source Licence 1.1, und jede Version wechselt vier Jahre nach ihrer Veröffentlichung zur Apache Licence 2.0. Ihn als kommerziellen gehosteten Dienst anzubieten, bleibt dem Projektinhaber vorbehalten."
+                    ]
+                },
+                {
+                    "heading": "Kostenlos nutzbar",
+                    "paragraphs": [
+                        "My Family Tree ist kostenlos. Entwickelt und betrieben wird es von Slothlike; wer für den Dienst verantwortlich ist, steht im Impressum."
+                    ]
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,379 @@
+{
+    "content": {
+        "breadcrumbHome": "Home",
+        "groups": {
+            "features": "Features",
+            "guides": "Guides",
+            "about": "Background"
+        },
+        "nav": {
+            "button": "Features & guides",
+            "label": "Features and guides"
+        },
+        "footerHeading": "Learn more",
+        "related": {
+            "heading": "More about My Family Tree"
+        },
+        "cta": {
+            "title": "Start your family tree",
+            "body": "My Family Tree is free to use. Sign in with your e-mail address; there is no password to choose."
+        },
+        "familyTree": {
+            "meta": {
+                "title": "Family tree view: your whole family at a glance",
+                "description": "See parents, children and partners on one interactive family tree. Pan, zoom, trace a line of descent and see how two relatives are related."
+            },
+            "navLabel": "The family tree",
+            "title": "Your whole family on one canvas",
+            "lede": "The tree is the centre of My Family Tree. Everyone you add appears on one interactive canvas, with parents above their children and partners side by side.",
+            "image": {
+                "alt": "A family tree in My Family Tree: parents at the top, children below, partners joined by a connector.",
+                "caption": "The tree view in the light or dark theme, whichever you use."
+            },
+            "sections": [
+                {
+                    "heading": "What the tree shows",
+                    "paragraphs": [
+                        "Each person is a card with their name, their dates and, once someone has uploaded one, a photo. Parents sit above their children and partners are joined to each other. Only the first name is required, so a great-grandmother whose birth date nobody remembers still gets her place.",
+                        "The layout is drawn from the relationships you record, not from a fixed template. Step-parents, adopted children and a second marriage appear in the tree just as you record them."
+                    ]
+                },
+                {
+                    "heading": "Moving around a large tree",
+                    "paragraphs": ["Families grow in every direction, so the canvas does too."],
+                    "list": [
+                        "Drag to move the canvas; scroll or pinch to zoom in and out.",
+                        "Fit to view brings the whole family back onto the screen.",
+                        "Click a person to open their profile with details, relationships, contact details and photo.",
+                        "Choose curved or angular connector lines, whichever is easier to read for your family.",
+                        "Star the people you care about most as favourites; the star shows on their card."
+                    ]
+                },
+                {
+                    "heading": "Tracing a line of descent",
+                    "paragraphs": [
+                        "Point at a person and their direct line lights up: their ancestors, their descendants and their partners. In highlight mode a click keeps that line lit, so you can move around a large tree without losing it."
+                    ]
+                },
+                {
+                    "heading": "How are we related?",
+                    "paragraphs": [
+                        "Compare mode answers the question that comes up at every family gathering. Pick two people and the tree names their relation, for example great-aunt, second cousin once removed or sister-in-law, and highlights the path that connects them.",
+                        "The names follow the conventions of the language you use: English terms on the English site, German terms such as Großtante or Cousine 2. Grades on the German one."
+                    ]
+                },
+                {
+                    "heading": "Your colours, your language",
+                    "paragraphs": [
+                        "The tree follows the light or dark theme you pick, and the whole app is available in English and German. Your choice of theme and language stays in your browser."
+                    ]
+                }
+            ]
+        },
+        "relationships": {
+            "meta": {
+                "title": "Family relationships: parents, children and partnerships",
+                "description": "Record biological, adoptive, step and other parent links, plus marriages and partnerships with their dates. Built-in checks keep the tree consistent."
+            },
+            "navLabel": "Relationships",
+            "title": "Relationships as families really live them",
+            "lede": "Families are rarely a straight line. My Family Tree builds every family from two kinds of connection, parent and child, and partnership, and lets you describe each one precisely.",
+            "sections": [
+                {
+                    "heading": "Parents and children",
+                    "paragraphs": [
+                        "A parent link connects a child to one parent. Each link has a type, so the tree can tell a birth parent from someone who raised the child:"
+                    ],
+                    "list": ["biological", "legal", "adoptive", "step", "social"]
+                },
+                {
+                    "heading": "More than two parents",
+                    "paragraphs": [
+                        "A child can have more parents than the two who appear on a birth certificate: two biological parents and a step-parent, or two adoptive parents. The one limit is biology: a child has at most two biological parents."
+                    ]
+                },
+                {
+                    "heading": "Partnerships",
+                    "paragraphs": [
+                        "A partnership joins two people as equals. It is a marriage, a civil union or a partnership, with an optional start date. A person can have several partnerships over a lifetime.",
+                        "When a partnership ends, you record the end date and the reason: divorce, separation or death. The partnership stays in the tree as part of the family history."
+                    ]
+                },
+                {
+                    "heading": "Checks that keep the tree consistent",
+                    "paragraphs": ["Some links cannot be true, and the app refuses them:"],
+                    "list": [
+                        "A person cannot become their own ancestor; a link that would close a loop is refused.",
+                        "A parent must be born before their child.",
+                        "A biological parent cannot have died more than nine months before the child was born.",
+                        "A partnership cannot start before either partner was born.",
+                        "The same ongoing partnership cannot be recorded twice."
+                    ]
+                },
+                {
+                    "heading": "Unusual, but possible",
+                    "paragraphs": [
+                        "Other things are rare rather than impossible, so the app only points them out: a parent and child less than 14 years apart, two partners who share a parent, or a partnership ended by death when neither partner has a date of death."
+                    ]
+                },
+                {
+                    "heading": "Everything else follows",
+                    "paragraphs": [
+                        "From these two building blocks the app works out the rest: grandparents, cousins, in-laws, half and step relations. In-law and step relations run through a partnership that is ongoing or ended by death. After a divorce or separation they are no longer shown.",
+                        "Admins and the owner of a family add and change relationships. Members with the user role see the whole tree and keep their own details up to date."
+                    ]
+                }
+            ]
+        },
+        "birthdayReminders": {
+            "meta": {
+                "title": "Birthday reminders by e-mail for your whole family",
+                "description": "Get an e-mail before birthdays, anniversaries and memorial days in your family. Off by default; you choose the dates and how many days ahead."
+            },
+            "navLabel": "Birthday reminders",
+            "title": "Birthday reminders by e-mail",
+            "lede": "Remember the day before it arrives. My Family Tree can send you a short e-mail ahead of the birthdays and anniversaries in your family, with as much notice as you want.",
+            "sections": [
+                {
+                    "heading": "Off until you switch it on",
+                    "paragraphs": [
+                        "Reminder e-mails are off by default. You switch them on in your account settings and can switch them off again at any time. The setting is personal: each member of a family decides for themselves, and nobody else receives your reminders."
+                    ]
+                },
+                {
+                    "heading": "What you can set",
+                    "list": [
+                        "Birthdays: on or off.",
+                        "Anniversaries: the anniversaries of ongoing partnerships and memorial days for relatives who have died, on or off.",
+                        "Days ahead: anything from the day itself up to 21 days before. The default is seven.",
+                        "Only my favourites: limit reminders to the people you have starred in the tree."
+                    ]
+                },
+                {
+                    "heading": "How the e-mail works",
+                    "paragraphs": [
+                        "Every morning the app looks at the dates that fall exactly the chosen number of days ahead. If there are any, you get one e-mail that lists them all, for example Anna, 40th birthday, together with a link to your tree and one to your reminder settings. If nothing is due, no e-mail is sent.",
+                        "If you belong to several families, the one e-mail covers all of them. It is written in the language of your account, English or German."
+                    ]
+                },
+                {
+                    "heading": "The Upcoming dates page",
+                    "paragraphs": [
+                        "The same dates are listed on the Upcoming dates page in the app, with filters for birthdays, anniversaries and favourites. The page and the e-mail are worked out the same way, so they always agree."
+                    ]
+                },
+                {
+                    "heading": "What a reminder needs",
+                    "paragraphs": [
+                        "A reminder needs a date: a birth date for a birthday, a start date for a partnership anniversary, a date of death for a memorial day. People without that date simply do not appear. The more dates your family fills in, the more useful the reminders become, and anyone can fill in their own."
+                    ]
+                }
+            ]
+        },
+        "sharing": {
+            "meta": {
+                "title": "Share your family tree: invites, roles and contact details",
+                "description": "Invite relatives by e-mail, give each one a role and share contact details with the whole family or only with admins. No passwords needed."
+            },
+            "navLabel": "Sharing with your family",
+            "title": "Build the tree together",
+            "lede": "A family tree gets better when the whole family works on it. Invite your relatives by e-mail, give each of them the right role and keep contact details where the family can find them.",
+            "sections": [
+                {
+                    "heading": "Invitations without passwords",
+                    "paragraphs": [
+                        "An admin or the owner invites someone by entering their e-mail address and choosing a role. The invitation arrives by e-mail and stays valid for 14 days; pending invitations can be cancelled at any time.",
+                        "Nobody needs a password. Everyone signs in with a link sent to their e-mail address. The link works once and expires after 15 minutes."
+                    ]
+                },
+                {
+                    "heading": "Invite someone as themselves",
+                    "paragraphs": [
+                        "If a relative is already in the tree, invite them from their profile. When they accept, their account is linked to that person, so they can keep their own details and contact information up to date. Admins and the owner can also link themselves to a person they added, with This is me."
+                    ]
+                },
+                {
+                    "heading": "Three roles",
+                    "list": [
+                        "User: sees the family tree and edits their own person, their own contact details and their own reminders.",
+                        "Admin: everything a user can do, plus adding, editing and removing people and relationships, editing any contact detail, inviting relatives and changing the roles of other members below the owner.",
+                        "Owner: everything an admin can do, plus handing over ownership and deleting the family. Each family has exactly one owner, and a handover only completes once both people have confirmed it by e-mail."
+                    ]
+                },
+                {
+                    "heading": "Contact details for the family",
+                    "paragraphs": [
+                        "Each person can have several contact entries: e-mail addresses, phone numbers, postal addresses, web links and free text, each with an optional label such as work or home. Every entry is visible either to the whole family or to admins only; members with the user role do not see admins-only entries."
+                    ]
+                },
+                {
+                    "heading": "One account, several families",
+                    "paragraphs": [
+                        "You can belong to several families with a different role in each, for example owner of your own family and user in your partner's, and switch between them in the app. Admins can see who changed what in each family's audit log."
+                    ]
+                }
+            ]
+        },
+        "createFamilyTree": {
+            "meta": {
+                "title": "Create a family tree online: step-by-step guide",
+                "description": "How to start a family tree online: gather what you know, add the first people and relationships, check your work and invite your relatives."
+            },
+            "navLabel": "Create a family tree",
+            "title": "How to create a family tree online",
+            "lede": "This guide takes you from a blank page to a family tree your relatives can help with. It uses My Family Tree, but the advice on gathering and checking information works with any tool.",
+            "sections": [
+                {
+                    "heading": "Before you start",
+                    "paragraphs": [
+                        "Write down what you already know: full names, names at birth, birth dates and places, the dates of marriages and deaths. Gaps are normal. Only a first name is required for each person, and everything else can be added later."
+                    ]
+                },
+                {
+                    "heading": "Step by step",
+                    "steps": [
+                        "Sign in: enter your e-mail address on the sign-in page and open the link that arrives. There is no password to choose.",
+                        "Create your family and give it a name, for example your family name. You become its owner.",
+                        "Add the first person. Many people start with themselves; once you have, use This is me to link the person to your account.",
+                        "From each person's profile, add parents, children and partners, and choose the type of each relationship.",
+                        "Fill in dates and places, and upload a photo where you have one.",
+                        "Invite the relatives who know the parts of the family you do not."
+                    ]
+                },
+                {
+                    "heading": "Work outwards from yourself",
+                    "paragraphs": [
+                        "Start with the generations you know first-hand, then ask older relatives about theirs while you still can. Record women and men under their name at birth as well as their later name; it is the name you will find in older records.",
+                        "Use the notes field to write down where a piece of information comes from, such as a birth certificate or a conversation with a grandparent. When two sources disagree later, you will know which one to trust."
+                    ]
+                },
+                {
+                    "heading": "Check as you go",
+                    "paragraphs": [
+                        "The app refuses links that cannot be true, such as a parent born after their child, and points out unusual ones, such as a very small age gap. Compare mode is a quick test: pick two people and see whether the tree names the relation you expect."
+                    ]
+                },
+                {
+                    "heading": "Keep it alive",
+                    "paragraphs": [
+                        "A tree is never finished. Switch on birthday reminders so the dates you entered become useful, and let each relative look after their own details and contact information."
+                    ]
+                }
+            ]
+        },
+        "kinshipTerms": {
+            "meta": {
+                "title": "Kinship terms explained: second cousins, removed and more",
+                "description": "What is a second cousin, and what does once removed mean? A plain guide to the English terms for relatives and how to work out any relation."
+            },
+            "navLabel": "Kinship terms explained",
+            "title": "Kinship terms explained",
+            "lede": "What is a second cousin, and what does once removed mean? This guide explains the English terms for relatives and a simple way to work out how two people are related.",
+            "sections": [
+                {
+                    "heading": "The direct line",
+                    "paragraphs": [
+                        "Your direct line runs straight up and down: parents, grandparents and great-grandparents above you; children, grandchildren and great-grandchildren below. Each further generation adds one great: your great-grandparent's parent is your great-great-grandparent."
+                    ]
+                },
+                {
+                    "heading": "Aunts, uncles, nieces and nephews",
+                    "paragraphs": [
+                        "Your parents' siblings are your aunts and uncles, and your siblings' children are your nieces and nephews. One generation further, your grandparents' siblings are your great-aunts and great-uncles, also called grand-aunts and grand-uncles, and your siblings' grandchildren are your great-nieces and great-nephews.",
+                        "Half-siblings share one parent. Step-siblings share no parent; they are connected through their parents' partnership."
+                    ]
+                },
+                {
+                    "heading": "Cousins and their degree",
+                    "paragraphs": [
+                        "Cousins share an ancestor, but neither descends from the other. The degree says how far back that shared ancestor is:"
+                    ],
+                    "list": [
+                        "First cousins share grandparents.",
+                        "Second cousins share great-grandparents.",
+                        "Third cousins share great-great-grandparents."
+                    ]
+                },
+                {
+                    "heading": "What removed means",
+                    "paragraphs": [
+                        "Removed counts a difference in generations. Your first cousin's child is your first cousin once removed; your first cousin's grandchild is your first cousin twice removed. It works in both directions, so your parent's first cousin is also your first cousin once removed."
+                    ]
+                },
+                {
+                    "heading": "Working out any relation",
+                    "steps": [
+                        "Find the closest ancestor the two people share.",
+                        "Count the generations from each person up to that ancestor.",
+                        "If both counts are at least two, take the smaller count and subtract one: that is the degree of cousin.",
+                        "The difference between the two counts is the number of times removed."
+                    ]
+                },
+                {
+                    "heading": "When the two are not cousins",
+                    "paragraphs": [
+                        "If one count is zero, the two are in a direct line. If one count is one, they are siblings or an aunt, uncle, niece or nephew relation, with one great for every extra generation."
+                    ]
+                },
+                {
+                    "heading": "An example",
+                    "paragraphs": [
+                        "You count three generations up to a great-grandparent you share with a relative, who counts two. The smaller count is two, so you are first cousins; the counts differ by one, so you are first cousins once removed."
+                    ]
+                },
+                {
+                    "heading": "Relatives by marriage",
+                    "paragraphs": [
+                        "In-laws are related through a marriage. Your partner's parents are your parents-in-law; your partner's siblings and your siblings' partners are your brothers- and sisters-in-law; your children's partners are your sons- and daughters-in-law. In My Family Tree, compare mode names these relations for any two people in your tree."
+                    ]
+                }
+            ]
+        },
+        "privacyFirstGenealogy": {
+            "meta": {
+                "title": "Privacy-first genealogy: keep family data in the family",
+                "description": "Why a family tree should not sit with a third party, and what My Family Tree does about it: no tracking, closed families, and an open source code."
+            },
+            "navLabel": "Privacy-first genealogy",
+            "title": "Privacy-first genealogy",
+            "lede": "A family tree describes people who never agreed to be in a database: children, living relatives, people who have died. This page explains why that matters and what My Family Tree does about it.",
+            "sections": [
+                {
+                    "heading": "Why family data is sensitive",
+                    "paragraphs": [
+                        "A tree holds names, names at birth, birth dates and places, relationships, and often addresses and phone numbers. Put together, these describe whole households, answer common security questions and record family circumstances that are nobody else's business. Most of the people in a tree are not the ones who typed it in."
+                    ]
+                },
+                {
+                    "heading": "The problem with handing it over",
+                    "paragraphs": [
+                        "When a tree sits with a service that earns money from data, the family no longer decides what happens to it. It can be analysed, combined with other records, used for advertising or sold along with the company. The relatives in the tree are usually never asked."
+                    ]
+                },
+                {
+                    "heading": "What My Family Tree does",
+                    "list": [
+                        "No analytics and no tracking. The site loads no third-party scripts, and its fonts come from our own servers.",
+                        "Two cookies, both needed to keep you signed in. Your theme and language choices stay in your browser.",
+                        "Your family's data is stored on our infrastructure in the EU. It is not shared with third parties, not sold and not used to train anything.",
+                        "No passwords that could leak: you sign in with single-use links sent by e-mail.",
+                        "A family is closed. Only its members see it, and only people invited by an admin or the owner become members.",
+                        "Contact details can be limited to the family's admins."
+                    ]
+                },
+                {
+                    "heading": "Open source",
+                    "paragraphs": [
+                        "The source code is public, so you can read how the service treats your data. You may run it on your own server for personal or family use. It is published under the Business Source Licence 1.1, and each release converts to the Apache Licence 2.0 four years after it was published. Offering it as a commercial hosted service is reserved to the project owner."
+                    ]
+                },
+                {
+                    "heading": "Free to use",
+                    "paragraphs": [
+                        "My Family Tree is free to use. It is built and run by Slothlike; the imprint names who is responsible for the service."
+                    ]
+                }
+            ]
+        }
+    }
+}

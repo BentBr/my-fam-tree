@@ -23,6 +23,38 @@
                     "body": "Keine Analyse-Tools, kein Tracking, keine Drittanbieter-Skripte. Die einzigen Cookies sind die, die Dich angemeldet halten."
                 }
             },
+            "intro": {
+                "heading": "Was My Family Tree ist",
+                "body": "My Family Tree ist ein Stammbaum, den Du gemeinsam mit Deinen Verwandten pflegst. Er hält fest, wer zu Deiner Familie gehört, wie alle als Eltern, Kinder und Paare zusammenhängen und welche Tage ihnen wichtig sind: Geburtstage, Jahrestage und Gedenktage.",
+                "closed": "Jede Familie ist ein geschlossener Raum. Sehen kann sie nur, wen Ihr einladet, und angemeldet wird mit einem Link per E-Mail statt mit einem Passwort. Die Familiendaten darin sind das, was Du und Deine Verwandten eintragen."
+            },
+            "audience": {
+                "heading": "Für wen es gedacht ist",
+                "body": "Für Familien, die ein gemeinsames Bild statt verstreuter Notizen wollen: für die eine, die immer weiß, wer als Nächstes Geburtstag hat, für den Onkel, der angefangen hat, die Familiengeschichte zu erforschen, und für alle, die die Adresse einer Cousine finden möchten, ohne herumzufragen. Die Anwendung gibt es auf Deutsch und Englisch, im Browser auf dem Computer oder dem Handy."
+            },
+            "steps": {
+                "heading": "So funktioniert es",
+                "create": {
+                    "title": "Familie anlegen",
+                    "body": "Melde Dich mit Deiner E-Mail-Adresse an und gib Deiner Familie einen Namen. Du wirst ihre Inhaberin oder ihr Inhaber."
+                },
+                "add": {
+                    "title": "Menschen und Beziehungen eintragen",
+                    "body": "Trage Verwandte mit Namen und Daten ein, verbinde Eltern, Kinder und Paare und sieh zu, wie der Stammbaum wächst."
+                },
+                "invite": {
+                    "title": "Verwandte einladen",
+                    "body": "Lade Familienmitglieder per E-Mail ein. Alle können ihre eigenen Angaben und Kontaktdaten pflegen und Geburtstagserinnerungen einschalten. Admins legen Personen und Beziehungen an und ändern sie; alle anderen kümmern sich um ihren eigenen Eintrag."
+                }
+            },
+            "privacyStance": {
+                "heading": "Datenschutz von Anfang an",
+                "body": "Die Daten Deiner Familie liegen in der EU. Sie werden nicht an Dritte weitergegeben und nicht verkauft. Die Seite nutzt keine Analyse-Tools und keine Skripte von Drittanbietern, und ihr Quellcode ist für alle einsehbar. My Family Tree ist kostenlos."
+            },
+            "learnMore": {
+                "heading": "Mehr erfahren",
+                "lede": "Lies nach, was die einzelnen Funktionen können, oder schau in einen der Ratgeber."
+            },
             "screenshot": {
                 "alt": "Ein in My Family Tree dargestellter Stammbaum — Eltern oben, Kinder unten, Partner durch einen weichen Herz-Connector verbunden.",
                 "caption": "Ein echter Stammbaum aus echten Daten. Klicke eine Person für ihr volles Profil; bewege die Maus über sie, um die Linie zu verfolgen."

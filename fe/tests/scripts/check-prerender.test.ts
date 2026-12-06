@@ -179,7 +179,7 @@ describe('check-prerender: robots.txt', () => {
 
 describe('check-prerender: page list', () => {
     it('covers home, imprint and data policy in both locales', () => {
-        expect(expectedPages().map((p) => p.route)).toEqual([
+        expect(expectedPages({ VITE_CONTENT_PAGES: 'false' }).map((p) => p.route)).toEqual([
             '/en',
             '/en/imprint',
             '/en/data-policy',

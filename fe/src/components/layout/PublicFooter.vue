@@ -2,7 +2,8 @@
 /**
  * Public-site footer.
  *
- * Carries the two legal-page links (imprint + data policy), the
+ * Carries the content-page links (when the build has them), the two
+ * legal-page links (imprint + data policy), the
  * © tagline, and the resolved locale label. Only mounted by
  * `PublicLayout` — the authenticated layouts don't render this
  * because their chrome (sidebar + AppBar) already covers the
@@ -13,6 +14,9 @@ import { useI18n } from 'vue-i18n'
 
 import { useLocalizedPath } from '@/composables/useLocalizedPath'
 import { useLocaleStore } from '@/stores/locale'
+import { contentPagesEnabled } from '@/utils/contentPages'
+
+import ContentLinks from './ContentLinks.vue'
 
 // Stack icons next to the brand names in the tagline. SVG assets live
 // in src/assets/ so Vite hashes the URLs (cache-busts on swap) and the
@@ -30,10 +34,21 @@ const localeLabel = computed(() => (locale.locale === 'de' ? 'Deutsch' : 'Englis
 const localized = useLocalizedPath()
 // Build-time year for prerendered pages; client hydration re-evaluates it.
 const year = new Date().getFullYear()
+const showContentLinks = contentPagesEnabled()
 </script>
 
 <template>
     <footer class="public-footer" data-testid="public-footer">
+        <!-- Plain anchors to every content page: the AppBar menu is not in
+             the prerendered HTML, these links are. -->
+        <nav
+            v-if="showContentLinks"
+            class="public-footer__pages"
+            :aria-label="t('content.footerHeading')"
+            data-testid="footer-content-pages"
+        >
+            <ContentLinks testid-prefix="footer-content" />
+        </nav>
         <div class="public-footer__inner">
             <!-- Tagline is split around the two stack brand-icons so
                  each icon sits inline with its name. We avoid v-html /
@@ -98,6 +113,12 @@ const year = new Date().getFullYear()
     padding-inline: clamp(16px, 4vw, 32px);
     color: var(--text-3);
     font-size: 13px;
+}
+.public-footer__pages {
+    max-width: 1200px;
+    margin: 0 auto 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
 }
 .public-footer__inner {
     max-width: 1200px;

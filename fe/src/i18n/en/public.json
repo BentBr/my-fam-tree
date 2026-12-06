@@ -23,6 +23,38 @@
                     "body": "No analytics, no tracking, no third-party scripts. The only cookies are the ones that keep you signed in."
                 }
             },
+            "intro": {
+                "heading": "What My Family Tree is",
+                "body": "My Family Tree is a family tree you keep together with your relatives. It records the people in your family, how they are connected as parents, children and partners, and the dates that matter to them: birthdays, anniversaries and memorial days.",
+                "closed": "Every family is a closed space. Only the people you invite can see it, and everyone signs in with a link sent by e-mail instead of a password. The family data in it is what you and your relatives enter."
+            },
+            "audience": {
+                "heading": "Who it is for",
+                "body": "It is for families who want one shared picture instead of scattered notes: the person who always knows whose birthday is next, the relative who has started researching the family's history, and everyone who would like to find a cousin's address without asking around. The app works in English and German, in the browser on a computer or a phone."
+            },
+            "steps": {
+                "heading": "How it works",
+                "create": {
+                    "title": "Create your family",
+                    "body": "Sign in with your e-mail address and give your family a name. You become its owner."
+                },
+                "add": {
+                    "title": "Add people and relationships",
+                    "body": "Add relatives with their names and dates, connect parents, children and partners, and watch the tree take shape."
+                },
+                "invite": {
+                    "title": "Invite your relatives",
+                    "body": "Invite family members by e-mail. Each of them can keep their own details and contacts up to date and switch on birthday reminders. Admins can add and change people and relationships; everyone else looks after their own entry."
+                }
+            },
+            "privacyStance": {
+                "heading": "Private by design",
+                "body": "Your family's data is stored in the EU. It is not shared with third parties and not sold. The site uses no analytics and no third-party scripts, and its source code is open for anyone to read. My Family Tree is free to use."
+            },
+            "learnMore": {
+                "heading": "Learn more",
+                "lede": "Find out what each feature does, or read one of the guides."
+            },
             "screenshot": {
                 "alt": "A family tree rendered in My Family Tree — parents at the top, children below, partner pairs joined with a soft heart connector.",
                 "caption": "A real family tree, rendered from real records. Click any person to open their full profile; hover to trace inheritance."

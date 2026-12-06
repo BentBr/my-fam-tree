@@ -5,9 +5,13 @@
  * Layout (top to bottom):
  *   1. Hero: sloth-family image + headline + lede + two CTAs.
  *   2. Feature row: three cards with icon + title + body.
- *   3. Screenshot slot: warm hatched `.ph-img` placeholder until a
- *      tree-view screenshot is dropped at `assets/landing/tree.png`.
- *   4. Footer CTA: bold "Create an account" call.
+ *   3. What it is + who it is for (plain text).
+ *   4. How it works: three numbered steps.
+ *   5. Tree screenshot (both themes, see `TreeScreenshot`).
+ *   6. Privacy stance.
+ *   7. Learn more: links to every content page (only when the build has
+ *      them, `VITE_CONTENT_PAGES`).
+ *   8. Footer CTA: bold "Create an account" call.
  *
  * Head metadata (title, description, OG/Twitter, canonical, hreflang)
  * is owned centrally by `useRouteMeta` (mounted in `App.vue`) via the
@@ -16,35 +20,21 @@
  */
 import { useI18n } from 'vue-i18n'
 
+import TreeScreenshot from '@/components/common/TreeScreenshot.vue'
+import ContentLinks from '@/components/layout/ContentLinks.vue'
 import { useLocalizedPath } from '@/composables/useLocalizedPath'
+import { contentPagesEnabled } from '@/utils/contentPages'
 
 // Importing the brand imagery from `@/assets/` lets Vite hash the
 // resolved URLs (`/assets/sloth-family-960-[hash].webp`) at build time.
 // A regenerated image lands at a new URL → browsers + CDNs fetch
 // fresh on the next visit, no cache-control bypass needed.
 import slothFamilyHero from '@/assets/brand/sloth-family-960.webp'
-import treeExampleLight960 from '@/assets/brand/tree-example-light-960.webp'
-import treeExampleLight1280 from '@/assets/brand/tree-example-light-1280.webp'
-import treeExampleDark960 from '@/assets/brand/tree-example-dark-960.webp'
-import treeExampleDark1280 from '@/assets/brand/tree-example-dark-1280.webp'
 
 const { t } = useI18n()
 // CTA targets carry the active locale in the PRERENDERED HTML so
 // crawlers / no-JS clients keep their language without a redirect hop.
 const localized = useLocalizedPath()
-
-// Tree-screenshot variants emitted by `pnpm generate:images` (the script
-// reads `assets/example-light.png` / `example-dark.png` and writes
-// `tree-example-{light,dark}-{960,1280}.webp` into src/assets/brand/).
-// BOTH are rendered and CSS shows the one matching `<html data-theme>`:
-// the page is prerendered once for every visitor, so the markup must not
-// depend on the theme (a JS switch would flash the light screenshot on a
-// dark page and mismatch on hydration). The hidden image is `display:
-// none` and lazy, so it is not downloaded.
-const treeExamples = [
-    { theme: 'light', src: treeExampleLight960, srcset: `${treeExampleLight960} 960w, ${treeExampleLight1280} 1280w` },
-    { theme: 'dark', src: treeExampleDark960, srcset: `${treeExampleDark960} 960w, ${treeExampleDark1280} 1280w` },
-] as const
 
 interface Feature {
     key: 'relations' | 'reminders' | 'privacy'
@@ -55,6 +45,9 @@ const features: Feature[] = [
     { key: 'reminders', icon: 'bell' },
     { key: 'privacy', icon: 'lock' },
 ]
+
+const steps = ['create', 'add', 'invite'] as const
+const showLearnMore = contentPagesEnabled()
 </script>
 
 <template>
@@ -106,33 +99,47 @@ const features: Feature[] = [
             </div>
         </section>
 
-        <!-- Real tree-view screenshot. Source PNGs live in
-             `assets/example-{light,dark}.png` and are turned into the
-             two WebP sets by `pnpm generate:images` (output under
-             src/assets/brand/). Both variants are in the markup; CSS
-             shows the one matching the visitor's current theme, so the
-             screenshot's UI chrome matches the surrounding page on both
-             light + dark backgrounds. -->
+        <!-- What it is, who it is for -->
+        <section class="home__text">
+            <h2 class="home__section-title display">{{ t('public.home.intro.heading') }}</h2>
+            <p>{{ t('public.home.intro.body') }}</p>
+            <p>{{ t('public.home.intro.closed') }}</p>
+            <h2 class="home__section-title display">{{ t('public.home.audience.heading') }}</h2>
+            <p>{{ t('public.home.audience.body') }}</p>
+        </section>
+
+        <!-- How it works -->
+        <section class="home__steps-section">
+            <h2 class="home__section-title display">{{ t('public.home.steps.heading') }}</h2>
+            <ol class="home__steps">
+                <li v-for="(step, index) in steps" :key="step" class="home__feature">
+                    <span class="home__step-number" aria-hidden="true">{{ index + 1 }}</span>
+                    <h3 class="home__feature-title display">{{ t(`public.home.steps.${step}.title`) }}</h3>
+                    <p class="home__feature-body">{{ t(`public.home.steps.${step}.body`) }}</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Real tree-view screenshot, in both themes. -->
         <section class="home__screenshot">
-            <figure class="home__screenshot-figure">
-                <img
-                    v-for="example in treeExamples"
-                    :key="example.theme"
-                    :class="`home__screenshot-img--${example.theme}`"
-                    :data-testid="`home-screenshot-${example.theme}`"
-                    :src="example.src"
-                    :srcset="example.srcset"
-                    sizes="(max-width: 768px) 100vw, 1100px"
-                    width="1245"
-                    height="732"
-                    loading="lazy"
-                    decoding="async"
-                    :alt="t('public.home.screenshot.alt')"
-                />
-                <figcaption class="home__screenshot-caption">
-                    {{ t('public.home.screenshot.caption') }}
-                </figcaption>
-            </figure>
+            <TreeScreenshot
+                class="home__screenshot-figure"
+                :alt="t('public.home.screenshot.alt')"
+                :caption="t('public.home.screenshot.caption')"
+                testid-prefix="home-screenshot"
+            />
+        </section>
+
+        <section class="home__text">
+            <h2 class="home__section-title display">{{ t('public.home.privacyStance.heading') }}</h2>
+            <p>{{ t('public.home.privacyStance.body') }}</p>
+        </section>
+
+        <!-- Plain links to every content page (prerendered, crawlable). -->
+        <section v-if="showLearnMore" class="home__text" data-testid="home-learn-more">
+            <h2 class="home__section-title display">{{ t('public.home.learnMore.heading') }}</h2>
+            <p>{{ t('public.home.learnMore.lede') }}</p>
+            <ContentLinks testid-prefix="home-content" />
         </section>
 
         <!-- Final CTA -->
@@ -238,41 +245,56 @@ const features: Feature[] = [
     margin: 0;
 }
 
-/* ---- Screenshot slot ---- */
+/* ---- Text sections ---- */
+.home__text {
+    max-width: 720px;
+    width: 100%;
+    margin-inline: auto;
+    color: var(--text-2);
+    font-size: 16.5px;
+    line-height: 1.65;
+}
+.home__text p {
+    margin: 0 0 16px;
+}
+.home__section-title {
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 12px;
+}
+.home__text p + .home__section-title {
+    margin-top: 32px;
+}
+
+/* ---- How it works ---- */
+.home__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(16px, 2vw, 24px);
+}
+@media (min-width: 768px) {
+    .home__steps {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+.home__step-number {
+    color: var(--acc-strong);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ---- Screenshot ---- */
 .home__screenshot {
     display: flex;
     justify-content: center;
 }
 .home__screenshot-figure {
-    margin: 0;
-    width: 100%;
     max-width: 1100px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-.home__screenshot-figure img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--r-lg);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
-    display: block;
-}
-/* One screenshot per theme; `<html data-theme>` picks the visible one. */
-.home__screenshot-figure .home__screenshot-img--dark,
-[data-theme='dark'] .home__screenshot-figure .home__screenshot-img--light {
-    display: none;
-}
-[data-theme='dark'] .home__screenshot-figure .home__screenshot-img--dark {
-    display: block;
-}
-.home__screenshot-caption {
-    color: var(--text-3);
-    font-size: 13px;
-    text-align: center;
-    max-width: 58ch;
 }
 
 /* ---- Footer CTA ---- */
