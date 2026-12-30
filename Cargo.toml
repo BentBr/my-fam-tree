@@ -56,7 +56,7 @@ deadpool-redis = "0.23"
 dotenvy = "0.15"
 ed25519-dalek = { version = "3.0", features = ["pem", "rand_core"] }
 envy = "0.4"
-figment = { version = "0.10", features = ["env", "toml"] }
+figment = { version = "0.11", features = ["env", "toml"] }
 futures-util = "0.3"
 # Image decode + resize for photo/avatar uploads. No SVG/HDR/TIFF — only the
 # three formats we actually accept on the wire (JPEG / PNG / WebP) — and no
